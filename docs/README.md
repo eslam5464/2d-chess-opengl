@@ -6,6 +6,7 @@ page is added together with the feature it describes.
 | Read this | To find out |
 |---|---|
 | [Architecture](architecture.md) | How the code is organized and which rules must stay true |
+| [Chess rules](chess-rules.md) | How legal moves are found, how a game ends, and how we know it is right |
 | [Building the game](building.md) | How to make a Linux or Windows executable |
 | [Review of the 2019 code](review-of-2019-code.md) | What the original did well, what went wrong, and what the rebuild learns from it |
 
@@ -23,3 +24,6 @@ why, and what follows from it.
 | [0005](decisions/0005-cpp20.md) | Use C++20 |
 | [0006](decisions/0006-glfw-glad-opengl33.md) | Use OpenGL 3.3 with GLFW and glad |
 | [0007](decisions/0007-download-libraries-with-fetchcontent.md) | Download libraries with FetchContent |
+| [0008](decisions/0008-try-moves-on-a-copy.md) | Find legal moves by trying them on a copy |
+| [0009](decisions/0009-no-class-per-piece.md) | Do not give each kind of piece its own class |
+| [0010](decisions/0010-test-with-catch2.md) | Test with Catch2 |

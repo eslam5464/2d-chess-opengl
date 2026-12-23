@@ -2,6 +2,7 @@
 #define CHESS2D_CORE_GAME_H_
 
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "core/move.h"
@@ -18,6 +19,12 @@ enum class Outcome {
   kInsufficientMaterial,
 };
 
+// A move together with its name in chess notation, such as "Nf3".
+struct PlayedMove {
+  Move move;
+  std::string notation;
+};
+
 // One game of chess from its first position to its end. It accepts only legal
 // moves, so a Game can never hold an impossible position.
 //
@@ -30,6 +37,9 @@ class Game {
   explicit Game(const Position& start = Position::Start());
 
   const Position& position() const { return positions_.back(); }
+
+  // Returns every move so far, oldest first.
+  const std::vector<PlayedMove>& history() const { return history_; }
 
   // Plays a move for the side to move. Returns false and changes nothing if the
   // move is illegal or the game is over.
@@ -50,6 +60,7 @@ class Game {
 
   // Every position so far, oldest first. Never empty.
   std::vector<Position> positions_;
+  std::vector<PlayedMove> history_;
 };
 
 }  // namespace chess2d

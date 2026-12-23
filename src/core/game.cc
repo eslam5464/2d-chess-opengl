@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "core/move_generation.h"
+#include "core/notation.h"
 
 namespace chess2d {
 namespace {
@@ -66,6 +67,7 @@ bool Game::Play(const Move& move) {
   const std::vector<Move> legal = LegalMoves(position());
   if (std::find(legal.begin(), legal.end(), move) == legal.end()) return false;
 
+  history_.push_back({move, Notation(position(), move)});
   positions_.push_back(position().After(move));
   return true;
 }
@@ -73,6 +75,7 @@ bool Game::Play(const Move& move) {
 bool Game::Undo() {
   if (positions_.size() == 1) return false;
   positions_.pop_back();
+  history_.pop_back();
   return true;
 }
 

@@ -7,13 +7,14 @@
 
 #include "app/frame_limiter.h"
 #include "app/frame_rate.h"
+#include "app/game_setup.h"
 #include "app/gui.h"
 #include "app/human_player.h"
+#include "app/match.h"
 #include "app/settings.h"
 #include "app/side_panel.h"
 #include "app/slide.h"
 #include "app/window.h"
-#include "core/game.h"
 #include "render/board_layout.h"
 #include "render/board_view.h"
 
@@ -55,6 +56,13 @@ class App {
   void Play(const Move& move, Arrival arrival);
   void Undo();
 
+  void StartGame(const GameSetup& setup);
+  // Plays the computer's move once it has found one.
+  void LetComputerPlay();
+  // Slides pieces that have already moved in the game, if the player wants
+  // that. Replaces an older slide, which would now move the wrong piece.
+  void StartSlide(std::vector<Move> moves);
+
   bool IsDragging() const;
   // Reports whether the picture changes even without new input.
   bool IsMoving() const { return IsDragging() || slide_.is_running(); }
@@ -72,7 +80,7 @@ class App {
   std::unique_ptr<Gui> gui_;
   SidePanel side_panel_;
 
-  Game game_;
+  Match match_;
   HumanPlayer player_;
   Slide slide_;
   Settings settings_;

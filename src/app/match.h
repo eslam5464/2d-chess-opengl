@@ -1,0 +1,54 @@
+#ifndef CHESS2D_APP_MATCH_H_
+#define CHESS2D_APP_MATCH_H_
+
+#include <functional>
+#include <optional>
+#include <vector>
+
+#include "ai/computer_player.h"
+#include "app/game_setup.h"
+#include "core/game.h"
+#include "core/move.h"
+
+namespace chess2d {
+
+// A game together with who plays it. It knows whose turn it is, when the
+// computer thinks, and how much an undo takes back. It uses no window code.
+class Match {
+ public:
+  // Starts a game with the default setup. Calls `on_move_ready` from another
+  // thread each time the computer has found a move.
+  explicit Match(std::function<void()> on_move_ready);
+
+  // Gives up the current game and starts a new one.
+  void Start(const GameSetup& setup);
+
+  const Game& game() const { return game_; }
+  const GameSetup& setup() const { return setup_; }
+
+  // Plays a move for the side to move, whoever that is. Returns false and
+  // changes nothing if it is illegal or the game is over.
+  bool Play(const Move& move);
+
+  // Takes back the player's last move, and the computer's answer to it.
+  // Returns what was taken back, the newest move first.
+  std::vector<PlayedMove> Undo();
+  bool CanUndo() const;
+
+  // Reports whether the game waits for the computer. False once it is over.
+  bool IsComputersTurn() const;
+
+  // Returns the computer's move once it has found one, without playing it. Call
+  // this again and again; the first call makes it start thinking. Returns
+  // nothing when it is not the computer's turn.
+  std::optional<Move> AskComputer();
+
+ private:
+  Game game_;
+  GameSetup setup_;
+  ComputerPlayer computer_;
+};
+
+}  // namespace chess2d
+
+#endif  // CHESS2D_APP_MATCH_H_

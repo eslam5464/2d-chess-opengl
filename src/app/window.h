@@ -12,7 +12,8 @@ namespace chess2d {
 
 // Owns the game window and its OpenGL 3.3 context. Destroying the object
 // closes the window. Only one may exist at a time, and only the main thread may
-// use it, because the operating system requires that.
+// use it, because the operating system requires that. WakeUp() is the
+// exception.
 //
 //   std::unique_ptr<Window> window = Window::Open("Title", {800, 600});
 //   while (!window->ShouldClose()) {
@@ -51,6 +52,10 @@ class Window {
   // Sleeps until something happens, such as a click or a resize. An idle game
   // therefore uses no processor time.
   void WaitForEvents();
+
+  // Ends WaitForEvents() early. The only function here that any thread may
+  // call.
+  static void WakeUp();
 
   // Returns the drawing area in pixels. On high-density screens this is larger
   // than the window size.

@@ -1,11 +1,21 @@
 #ifndef CHESS2D_CORE_PIECE_H_
 #define CHESS2D_CORE_PIECE_H_
 
+#include <cstdint>
+
 namespace chess2d {
 
-enum class Color { kWhite, kBlack };
+// One byte each, so that a Position is small and fast to copy.
+enum class Color : std::uint8_t { kWhite, kBlack };
 
-enum class PieceType { kPawn, kKnight, kBishop, kRook, kQueen, kKing };
+enum class PieceType : std::uint8_t {
+  kPawn,
+  kKnight,
+  kBishop,
+  kRook,
+  kQueen,
+  kKing
+};
 
 struct Piece {
   PieceType type;

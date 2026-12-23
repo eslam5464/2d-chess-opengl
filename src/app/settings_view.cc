@@ -4,22 +4,10 @@
 
 #include <iterator>
 
+#include "app/panel_parts.h"
+
 namespace chess2d {
 namespace {
-
-void DrawHeading(const char* text) {
-  ImGui::Spacing();
-  ImGui::SeparatorText(text);
-}
-
-// Explains the setting above it. The gap above is small and the one below
-// large, to show which setting it belongs to.
-void DrawHint(const char* text) {
-  const float gap = ImGui::GetStyle().ItemSpacing.y;
-  ImGui::SetCursorPosY(ImGui::GetCursorPosY() - gap / 2);
-  ImGui::TextDisabled("%s", text);
-  ImGui::Dummy({0, gap / 2});
-}
 
 // Draws a switch with its explanation in line with its name.
 void DrawSwitch(const char* label, bool& value, const char* hint) {
@@ -48,11 +36,7 @@ void DrawFpsLimit(FpsLimit& limit) {
 }  // namespace
 
 bool DrawSettingsView(Settings& settings) {
-  // Escape closes an open list first, and the settings only after that.
-  const bool is_list_open = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId);
-  const bool wants_back =
-      ImGui::Button("Back to game", {-1, 0}) ||
-      (!is_list_open && ImGui::IsKeyPressed(ImGuiKey_Escape));
+  const bool wants_back = DrawBackButton();
 
   DrawHeading("Board");
   DrawSwitch("Show square names", settings.show_square_names,

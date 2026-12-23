@@ -22,11 +22,16 @@ std::string LastGlfwError() {
 // edges. This is called multisampling.
 constexpr int kSamplesPerPixel = 4;
 
+// Leaves room for the side panel and a usable board.
+constexpr Size kSmallestWindow = {560, 360};
+
 GLFWwindow* CreateOpenGl33Window(const std::string& title, Size size) {
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
   glfwWindowHint(GLFW_SAMPLES, kSamplesPerPixel);
+  // Open a larger window if the user has enlarged everything on the screen.
+  glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_TRUE);
   return glfwCreateWindow(size.width, size.height, title.c_str(), nullptr,
                           nullptr);
 }
@@ -51,6 +56,8 @@ std::unique_ptr<Window> Window::Open(const std::string& title, Size size) {
 
   // From here on the Window object is responsible for cleaning up.
   std::unique_ptr<Window> window(new Window(handle));
+  glfwSetWindowSizeLimits(handle, kSmallestWindow.width, kSmallestWindow.height,
+                          GLFW_DONT_CARE, GLFW_DONT_CARE);
   glfwMakeContextCurrent(handle);
   if (gladLoadGL(glfwGetProcAddress) == 0) {
     ShowErrorMessage("Could not load the OpenGL functions.");
@@ -79,6 +86,12 @@ void Window::WaitForEvents() { glfwWaitEvents(); }
 Size Window::FramebufferSize() const {
   Size size;
   glfwGetFramebufferSize(handle_, &size.width, &size.height);
+  return size;
+}
+
+Size Window::WindowSize() const {
+  Size size;
+  glfwGetWindowSize(handle_, &size.width, &size.height);
   return size;
 }
 

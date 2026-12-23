@@ -44,6 +44,12 @@ class Window {
   // than the window size.
   Size FramebufferSize() const;
 
+  // Returns the size in the units of mouse positions.
+  Size WindowSize() const;
+
+  // Gives libraries that work with GLFW directly access to the window.
+  GLFWwindow* handle() const { return handle_; }
+
  private:
   explicit Window(GLFWwindow* handle);
 

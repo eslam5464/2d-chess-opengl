@@ -7,19 +7,11 @@
 
 #include "core/move.h"
 #include "core/move_description.h"
+#include "core/outcome.h"
 #include "core/piece.h"
 #include "core/position.h"
 
 namespace chess2d {
-
-enum class Outcome {
-  kOngoing,
-  kCheckmate,
-  kStalemate,
-  kFiftyMoveRule,
-  kThreefoldRepetition,
-  kInsufficientMaterial,
-};
 
 // A move together with everything needed to describe it later.
 struct PlayedMove {
@@ -44,6 +36,9 @@ class Game {
   explicit Game(const Position& start = Position::Start());
 
   const Position& position() const { return positions_.back(); }
+
+  // Returns every position so far, oldest first. The last is the current one.
+  const std::vector<Position>& positions() const { return positions_; }
 
   // Returns every move so far, oldest first.
   const std::vector<PlayedMove>& history() const { return history_; }

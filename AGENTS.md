@@ -4,8 +4,8 @@ A desktop chess game in C++20 and OpenGL 3.3 for Linux and Windows. It is a
 rebuild of a 2019 college project and a learning project, so clear code and
 clear reasons matter as much as working features.
 
-**Status:** two people can play a complete game with the mouse. A computer
-opponent comes next.
+**Status:** a complete game against the computer or another person. Downloads for
+Linux and Windows come next.
 
 ## Commands
 
@@ -77,6 +77,7 @@ through these public interfaces:
 2. `BestMove()`: the computer player
 3. Screen point to board square: clicks after resizing or flipping
 4. `HumanPlayer`: pressing, dragging and releasing the mouse
+5. `Match`: whose turn it is, and what an undo takes back
 
 Take expected results from an outside source such as published perft counts,
 never from our own code.

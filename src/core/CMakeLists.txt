@@ -7,6 +7,7 @@ add_library(chess2d_core STATIC
   move_generation.cc
   names.cc
   notation.cc
+  outcome.cc
   position.cc
   square.cc)
 target_link_libraries(chess2d_core PUBLIC chess2d_options)

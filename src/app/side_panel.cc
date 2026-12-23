@@ -93,12 +93,13 @@ PanelAction DrawButtons(bool can_undo) {
 }
 
 void DrawFrameRate(const FrameRate& frame_rate) {
-  const std::string fps = std::to_string(frame_rate.fps());
-  // Nothing is drawn between moves, so the last speed is the useful one.
-  const std::string text =
-      frame_rate.is_moving() ? fps : "0 (last move " + fps + ")";
   ImGui::SameLine();
-  ImGui::TextUnformatted(text.c_str());
+  if (frame_rate.is_moving()) {
+    ImGui::Text("%d", frame_rate.fps());
+  } else {
+    // Nothing is drawn between moves, so the last speed is the useful one.
+    ImGui::Text("0 (last move %d)", frame_rate.fps());
+  }
 }
 
 void DrawSettings(const FrameRate& frame_rate, Settings& settings) {
@@ -144,7 +145,6 @@ void DrawCaptures(const Game& game, Color color) {
 
   const std::vector<Piece> pieces = LostPieces(game, Opponent(color));
   const int lead = MaterialLead(game.position(), color);
-  const std::string lead_text = lead > 0 ? "+" + std::to_string(lead) : "";
   const float room = ImGui::GetContentRegionAvail().x -
                      ImGui::CalcTextSize("+00").x -
                      ImGui::GetStyle().ItemSpacing.x;
@@ -162,7 +162,11 @@ void DrawCaptures(const Game& game, Color color) {
   ImGui::Dummy({room, ImGui::GetFrameHeight()});
   ImGui::SameLine();
   ImGui::AlignTextToFramePadding();
-  ImGui::TextUnformatted(lead_text.c_str());
+  if (lead > 0) {
+    ImGui::Text("+%d", lead);
+  } else {
+    ImGui::NewLine();
+  }
 }
 
 // Writes text in the middle of a row that is as high as a picture.

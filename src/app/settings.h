@@ -11,6 +11,8 @@ enum class FpsLimit { kMatchScreen, kUnlimited, k60, k30 };
 struct Settings {
   // The letters and numbers along the edges of the board.
   bool show_square_names = true;
+  // Off: pieces jump to their square.
+  bool slide_pieces = true;
   FpsLimit fps_limit = FpsLimit::kMatchScreen;
   bool show_fps = false;
 };

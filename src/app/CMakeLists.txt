@@ -13,6 +13,7 @@ add_executable(chess2d WIN32
   main.cc
   piece_picture.cc
   promotion_picker.cc
+  settings_view.cc
   side_panel.cc
   slide.cc
   window.cc)

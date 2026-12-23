@@ -2,6 +2,8 @@
 # folder to make one.
 install(TARGETS chess2d RUNTIME DESTINATION .)
 install(FILES "${PROJECT_SOURCE_DIR}/packaging/README.txt" DESTINATION .)
+install(FILES "${PROJECT_SOURCE_DIR}/LICENSE"
+  DESTINATION . RENAME LICENSE.txt)
 
 # The licences of the libraries inside the executable ask to be passed on.
 install(DIRECTORY "${PROJECT_SOURCE_DIR}/packaging/licenses" DESTINATION .)

@@ -1,0 +1,5 @@
+# Google C++ style, unchanged. See docs/decisions/0003-google-cpp-style.md
+BasedOnStyle: Google
+Standard: c++20
+# Always "int* p", instead of guessing from the surrounding file.
+DerivePointerAlignment: false

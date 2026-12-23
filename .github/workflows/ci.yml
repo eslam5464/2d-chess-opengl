@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push makes the older run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LINUX_PACKAGES: >-
+    ninja-build pkg-config xorg-dev libwayland-dev libxkbcommon-dev
+    libgl1-mesa-dev
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.preset }}, ${{ matrix.compiler }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Finds memory errors and undefined behaviour.
+          - { os: ubuntu-22.04, compiler: g++-12, preset: linux-debug }
+          # The same setup as the published download.
+          - { os: ubuntu-22.04, compiler: g++-12, preset: linux-release }
+          # Warns early about problems with newer compilers.
+          - { os: ubuntu-26.04, compiler: g++-15, preset: linux-release }
+    env:
+      CXX: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y $LINUX_PACKAGES
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }} -DCHESS2D_WARNINGS_AS_ERRORS=ON
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}
+
+  windows:
+    name: Windows (Visual Studio)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      # vcvars64.bat puts the Visual Studio compiler on the path. The setting
+      # only lasts for one step, so configure, build and test share this one.
+      - name: Configure, build and test
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VS_PATH=%%i"
+          call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          cmake --preset windows-release -DCHESS2D_WARNINGS_AS_ERRORS=ON || exit /b 1
+          cmake --build --preset windows-release || exit /b 1
+          ctest --preset windows-release || exit /b 1
+
+  lint:
+    name: Format and lint
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y $LINUX_PACKAGES clang-format-14 clang-tidy-14
+      - name: Check formatting
+        run: |
+          git ls-files 'src/*.cc' 'src/*.h' 'tests/*.cc' 'tests/*.h' |
+            xargs clang-format-14 --dry-run --Werror
+      # Building first creates the headers that the linter needs to read.
+      - name: Build
+        run: cmake --preset linux-debug && cmake --build --preset linux-debug
+      - name: Lint
+        run: |
+          git ls-files 'src/*.cc' 'tests/*.cc' |
+            xargs clang-tidy-14 --quiet -p build/linux-debug

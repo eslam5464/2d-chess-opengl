@@ -1,0 +1,17 @@
+# WIN32 stops Windows from opening a console window beside the game.
+add_executable(chess2d WIN32
+  error_message.cc
+  main.cc
+  window.cc)
+target_link_libraries(chess2d PRIVATE chess2d_options glad glfw)
+target_compile_definitions(chess2d PRIVATE
+  CHESS2D_VERSION="${PROJECT_VERSION}")
+if(MSVC)
+  # WIN32 programs expect WinMain(). Keep the portable main() instead.
+  target_link_options(chess2d PRIVATE /ENTRY:mainCRTStartup)
+endif()
+
+# Proves that the finished program starts, without needing a screen.
+add_test(NAME app_reports_version COMMAND chess2d --version)
+set_tests_properties(app_reports_version PROPERTIES
+  PASS_REGULAR_EXPRESSION "chess2d ${PROJECT_VERSION}")

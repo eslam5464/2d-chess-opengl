@@ -14,7 +14,7 @@ flowchart TD
     ai --> core
 ```
 
-| Layer | State |
+| Layer | What it does |
 |---|---|
 | `app` | Opens the window, turns the mouse into moves, shows the side panel |
 | `core` | Knows all the [chess rules](chess-rules.md) |
@@ -107,9 +107,11 @@ flowchart LR
 ```
 
 Drawing happens on a hidden image, the back buffer. Swapping shows it in one
-step, so a half-drawn board is never visible. The computer thinks on a
+step, so a half-drawn board is never visible.
+
+While a piece is dragged or slides, the program keeps drawing. Otherwise it sleeps
+until there is a click, key press or resize.
+[Decision 0016](decisions/0016-draw-until-nothing-moves.md) explains the details.
+The computer thinks on a
 [second thread](computer-player.md#thinking-without-freezing-the-window), which
-wakes the loop when it has a move. While a piece is dragged or slides,
-the program keeps drawing. Otherwise it sleeps until there is a click, key press
-or resize. [Decision 0016](decisions/0016-draw-until-nothing-moves.md) explains
-the details.
+wakes the loop when it has a move.

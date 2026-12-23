@@ -23,8 +23,8 @@ Option 2. The two have nothing in common except that a move comes out:
 | Offers | Selected square, waiting promotion | Whether it is thinking, and `Stop()` |
 | Runs | At once, in the main thread | For seconds, in a second thread |
 
-The caller would have to ask which kind it has before using almost any of this, and
-then the base class hides nothing.
+The caller would have to ask which kind it has before using almost any of this,
+and then the base class hides nothing.
 
 ## Consequences
 

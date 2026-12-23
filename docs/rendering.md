@@ -52,8 +52,8 @@ game starts. If the driver refuses them, the player sees its message.
 ## The pieces
 
 Each piece is a list of rectangles and right-angled triangles, the same shapes as
-in [2019](review-of-2019-code.md). Only the pawn has a new shape. The numbers are fractions of the piece's size,
-so pieces stay sharp at any window size.
+in [2019](review-of-2019-code.md). Only the pawn has a new shape. The numbers are
+fractions of the piece's size, so pieces stay sharp at any window size.
 
 **Outlines** make a white piece visible on a light square. The piece is drawn
 eight times in the outline colour, each time moved a little in another direction,

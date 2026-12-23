@@ -104,5 +104,7 @@ The tests go through `BestMove()` and use known answers: the shortest possible
 game, a back-rank checkmate, and a famous checkmate in two by Paul Morphy. Others
 check that it does not lose a queen for a protected pawn, does not go round in
 circles when winning, and stops on time or on request. `Match` has its own tests
-for turns and undo. The threads were also run under ThreadSanitizer, a
-tool that reports unsafe sharing, and it found nothing.
+for turns and undo.
+
+The threads were also run under ThreadSanitizer, a tool that reports unsafe
+sharing, and it found nothing.

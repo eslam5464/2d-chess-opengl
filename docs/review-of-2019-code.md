@@ -4,7 +4,11 @@ The original is a chess board you can move pieces around on, written for a
 college graphics course. This page lists what was worth keeping and which
 problems shaped the rebuild.
 
-File and line references are to the `v1.0-college` tag.
+File and line references are to the `v1.0-college` tag. To look around in it:
+
+```bash
+git checkout v1.0-college
+```
 
 ## What it did well
 
@@ -44,3 +48,15 @@ single function lists the legal moves, and everything else asks it.
 | Compiled files and `C:\` paths in the repository | `Debug/`, `.vcxproj` | It builds only on a computer set up the same way |
 
 It also has only one colour, with no turns, captures or check.
+
+## The 2019 presentation
+
+The slides explain the original design: how each piece is split into shapes, what
+is stored for it, and how it shows its moves.
+
+![Splitting a rook into smaller shapes](images/2019/slide-1.jpg)
+![Resizing the shapes](images/2019/slide-2.jpg)
+![The information stored for each piece](images/2019/slide-3.jpg)
+![The square and triangle functions](images/2019/slide-4.jpg)
+![Drawing a pawn](images/2019/slide-5.jpg)
+![How pieces show their possible moves](images/2019/slide-6.jpg)

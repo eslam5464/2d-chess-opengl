@@ -37,11 +37,13 @@ constexpr ImGuiTableFlags kMoveTable = ImGuiTableFlags_ScrollY |
                                        ImGuiTableFlags_RowBg |
                                        ImGuiTableFlags_SizingStretchProp;
 
-std::string TurnText(const Game& game, const GameSetup& setup) {
-  const Color side = game.position().side_to_move();
-  if (setup.computer == side) return "Computer is thinking";
-  std::string text = setup.computer ? "Your move" : NameOf(side) + " to move";
-  if (IsInCheck(game.position(), side)) text += ", in check";
+std::string TurnText(const Match& match) {
+  if (match.IsComputersTurn()) return "Computer is thinking";
+  const Position& position = match.game().position();
+  const Color side = position.side_to_move();
+  std::string text =
+      match.setup().computer ? "Your move" : NameOf(side) + " to move";
+  if (IsInCheck(position, side)) text += ", in check";
   return text;
 }
 
@@ -51,13 +53,14 @@ std::string WinText(Color winner, const GameSetup& setup) {
                                   : "Checkmate. You win!";
 }
 
-std::string StatusOf(const Game& game, const GameSetup& setup) {
+std::string StatusOf(const Match& match) {
+  const Game& game = match.game();
   const Color side = game.position().side_to_move();
   switch (game.GetOutcome()) {
     case Outcome::kOngoing:
-      return TurnText(game, setup);
+      return TurnText(match);
     case Outcome::kCheckmate:
-      return WinText(Opponent(side), setup);
+      return WinText(Opponent(side), match.setup());
     case Outcome::kStalemate:
       return "Draw: " + NameOf(side) + " has no legal move.";
     case Outcome::kFiftyMoveRule:
@@ -72,11 +75,11 @@ std::string StatusOf(const Game& game, const GameSetup& setup) {
 
 // Always takes the same height, so that the buttons below never move away from
 // the mouse when the text changes.
-void DrawStatus(const Game& game, const GameSetup& setup) {
+void DrawStatus(const Match& match) {
   ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * kStatusTextScale);
   const float height = kStatusLines * ImGui::GetTextLineHeightWithSpacing();
   ImGui::BeginChild("Status", {0, height});
-  ImGui::TextWrapped("%s", StatusOf(game, setup).c_str());
+  ImGui::TextWrapped("%s", StatusOf(match).c_str());
   ImGui::EndChild();
   ImGui::PopFont();
 }
@@ -240,8 +243,8 @@ void DrawMove(const PlayedMove& played) {
 
 }  // namespace
 
-PanelAction SidePanel::Draw(const PanelContent& content, Settings& settings,
-                            Point top_left, Size size) {
+PanelAction SidePanel::Draw(const Match& match, const FrameRate& frame_rate,
+                            Settings& settings, Point top_left, Size size) {
   ImGui::SetNextWindowPos({top_left.x, top_left.y});
   ImGui::SetNextWindowSize(
       {static_cast<float>(size.width), static_cast<float>(size.height)});
@@ -249,11 +252,11 @@ PanelAction SidePanel::Draw(const PanelContent& content, Settings& settings,
                ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove);
 
   hovered_move_.reset();
-  DrawStatus(content.game, content.setup);
+  DrawStatus(match);
   PanelAction action = PanelAction::kNone;
   switch (view_) {
     case View::kGame:
-      action = DrawGameView(content, settings);
+      action = DrawGameView(match, settings);
       break;
     case View::kNewGame:
       action = DrawNewGame();
@@ -262,7 +265,7 @@ PanelAction SidePanel::Draw(const PanelContent& content, Settings& settings,
       if (DrawSettingsView(settings)) view_ = View::kGame;
       break;
   }
-  if (settings.show_fps) DrawFrameRate(content.frame_rate);
+  if (settings.show_fps) DrawFrameRate(frame_rate);
   ImGui::End();
   return action;
 }
@@ -275,17 +278,17 @@ PanelAction SidePanel::DrawNewGame() {
                                          : PanelAction::kNone;
 }
 
-PanelAction SidePanel::DrawGameView(const PanelContent& content,
+PanelAction SidePanel::DrawGameView(const Match& match,
                                     const Settings& settings) {
-  const Game& game = content.game;
+  const Game& game = match.game();
   PanelAction action = PanelAction::kNone;
   if (HalfButton("New game")) {
     // Offer the same kind of game again.
-    next_setup_ = content.setup;
+    next_setup_ = match.setup();
     view_ = View::kNewGame;
   }
   ImGui::SameLine();
-  ImGui::BeginDisabled(!content.can_undo);
+  ImGui::BeginDisabled(!match.CanUndo());
   if (HalfButton("Undo")) action = PanelAction::kUndo;
   ImGui::EndDisabled();
   if (HalfButton("Flip board")) action = PanelAction::kFlipBoard;

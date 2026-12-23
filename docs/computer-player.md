@@ -83,18 +83,18 @@ Hard thinks for two seconds. In the main loop that would freeze the window, so
 sequenceDiagram
     participant App
     participant Thread as Second thread
-    App->>Thread: StartThinking(copy of the game)
+    App->>Thread: AskComputer() sends a copy of the game
     Note over App: Sleeps, still reacts to clicks
     Thread->>App: Move is ready, wake up
-    App->>App: TakeMove(), then Game::Play()
+    App->>App: AskComputer(), then Play()
 ```
 
 Two threads that change the same data at the same time cause errors that are hard
 to find. Three rules prevent them:
 
 - The thread works on its own **copy** of the game.
-- Only the finished move is shared, protected by a **mutex**: a lock that one
-  thread at a time can hold.
+- Only the finished move is shared, through a **future**: a box that the second
+  thread fills once and the main thread looks into. C++ makes that safe.
 - `Stop()` asks the thread to stop and **waits until it has**. So after an undo,
   no late answer to an old question can arrive.
 
@@ -103,5 +103,6 @@ to find. Three rules prevent them:
 The tests go through `BestMove()` and use known answers: the shortest possible
 game, a back-rank checkmate, and a famous checkmate in two by Paul Morphy. Others
 check that it does not lose a queen for a protected pawn, does not go round in
-circles when winning, and stops on time or on request. The threads were also run
-under ThreadSanitizer, a tool that reports unsafe sharing, and it found nothing.
+circles when winning, and stops on time or on request. `Match` has its own tests
+for turns and undo. The threads were also run under ThreadSanitizer, a
+tool that reports unsafe sharing, and it found nothing.

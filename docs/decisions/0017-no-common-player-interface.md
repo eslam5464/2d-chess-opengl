@@ -11,7 +11,7 @@ base class with one class for each was planned for this moment.
 ## Options
 
 1. **A `Player` base class** with one function that returns the next move.
-2. **Two separate classes**, and one place in `App` that knows whose turn it is.
+2. **Two separate classes**, and one place that knows whose turn it is.
 
 ## Decision
 
@@ -23,12 +23,12 @@ Option 2. The two have nothing in common except that a move comes out:
 | Offers | Selected square, waiting promotion | Whether it is thinking, and `Stop()` |
 | Runs | At once, in the main thread | For seconds, in a second thread |
 
-`App` would have to ask which kind it has before using almost any of this, and
+The caller would have to ask which kind it has before using almost any of this, and
 then the base class hides nothing.
 
 ## Consequences
 
-- `App::IsComputersTurn()` is the only place that decides between them.
+- `Match::IsComputersTurn()` is the only place that decides between them.
 - `GameSetup` says which side the computer plays. Its `computer` field is empty
   when two people play.
 - A third kind of player, such as one over a network, would be a reason to look

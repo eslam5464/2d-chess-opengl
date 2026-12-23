@@ -29,7 +29,7 @@ flowchart TD
 - **`LegalMoves()` is the only place that knows how pieces move.** Highlighting,
   clicking and the computer player all ask it, so they cannot disagree.
 - **Only `Game` changes a game.** It refuses illegal moves, so it can never hold
-  an impossible position.
+  an impossible position. `Match` owns the current one.
 - **An object that acquires a resource releases it.** See below.
 
 ## Who does what in `app`
@@ -44,18 +44,19 @@ flowchart TD
 | `DrawSettingsView()` | Let the player change the settings |
 | `BoardOverlay` | Draw square names and pieces in the air on top of the board |
 | `DrawPromotionPicker()` | Ask what a pawn should become |
+| `Match` | Know who plays: whose turn it is, when the computer thinks, what an undo takes back |
 | `HumanPlayer` | Turn pressing, dragging and releasing the mouse into a move |
 | `Slide` | Know where a sliding piece is at this moment |
 | `FrameLimiter` | Wait, so that no more pictures are drawn than the player wants |
 | `FrameRate` | Measure how many pictures are drawn |
 
 Only `App` knows all the others. `SidePanel` does not undo a move itself; it
-returns `PanelAction::kUndo`, and `App` asks `Game` to do it. `HumanPlayer` also
+returns `PanelAction::kUndo`, and `App` asks `Match` to do it. `HumanPlayer` also
 only suggests a move. So there is one place to look when the game changes in an
 unexpected way.
 
-`HumanPlayer` uses no window code. It is a separate library, `chess2d_input`, so
-its tests need no screen.
+`HumanPlayer` and `Match` use no window code. They are separate libraries,
+`chess2d_input` and `chess2d_match`, so their tests need no screen.
 
 ## From the mouse to a move
 

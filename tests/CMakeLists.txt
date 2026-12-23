@@ -29,3 +29,9 @@ target_link_libraries(ai_tests PRIVATE
   chess2d_ai Catch2::Catch2WithMain)
 target_include_directories(ai_tests PRIVATE "${PROJECT_SOURCE_DIR}")
 add_test(NAME computer_player COMMAND ai_tests)
+
+add_executable(match_tests app/match_test.cc)
+target_link_libraries(match_tests PRIVATE
+  chess2d_match Catch2::Catch2WithMain)
+target_include_directories(match_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+add_test(NAME match COMMAND match_tests)

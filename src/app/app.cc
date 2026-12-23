@@ -31,6 +31,17 @@ Move Reversed(const Move& move) {
   return {.from = move.to, .to = move.from, .promotion = std::nullopt};
 }
 
+// Returns where every piece goes that this move puts elsewhere. The moved piece
+// comes first; castling also moves a rook.
+std::vector<Move> PieceMoves(const PlayedMove& played) {
+  std::vector<Move> moves = {played.move};
+  if (const std::optional<Move> rook =
+          CastlingRookMove(played.piece.type, played.move)) {
+    moves.push_back(*rook);
+  }
+  return moves;
+}
+
 }  // namespace
 
 std::unique_ptr<App> App::Create() {
@@ -60,7 +71,7 @@ App::App(std::unique_ptr<Window> window, std::unique_ptr<BoardView> board_view,
       board_view_(std::move(board_view)),
       gui_(std::move(gui)),
       // The main loop sleeps while the computer thinks.
-      computer_(Window::WakeUp) {}
+      match_(Window::WakeUp) {}
 
 void App::Run() {
   int quiet_frames = 0;
@@ -101,29 +112,34 @@ void App::DrawFrame() {
   for (const LiftedPiece& piece : lifted) {
     lifted_squares.push_back(piece.square);
   }
-  board_view_->Draw(game_.position(), highlights, lifted_squares, layout,
-                    window_->FramebufferSize());
+  board_view_->Draw(match_.game().position(), highlights, lifted_squares,
+                    layout, window_->FramebufferSize());
 
   const BoardOverlay overlay(layout, window_->WindowSize(),
                              window_->FramebufferSize());
   if (settings_.show_square_names) overlay.DrawEdgeNames(bottom_);
   overlay.DrawMoveNames(highlights);
-  overlay.DrawLiftedPieces(game_.position(), lifted);
+  overlay.DrawLiftedPieces(match_.game().position(), lifted);
   gui_->Render();
   window_->SwapBuffers();
 }
 
 void App::HandleMouse(const BoardLayout& layout) {
-  if (game_.GetOutcome() != Outcome::kOngoing || IsComputersTurn()) return;
+  if (match_.game().GetOutcome() != Outcome::kOngoing ||
+      match_.IsComputersTurn()) {
+    return;
+  }
 
   const std::optional<Point> pixel = MousePixel();
   const std::optional<Square> square =
       pixel ? layout.SquareAt(*pixel) : std::nullopt;
   if (gui_->WasPressedOutsidePanels()) {
-    const std::optional<Move> move = player_.Press(game_.position(), square);
+    const std::optional<Move> move =
+        player_.Press(match_.game().position(), square);
     if (move) Play(*move, Arrival::kSlides);
   } else if (gui_->WasReleased()) {
-    const std::optional<Move> move = player_.Release(game_.position(), square);
+    const std::optional<Move> move =
+        player_.Release(match_.game().position(), square);
     if (move) Play(*move, Arrival::kDropped);
   }
 }
@@ -131,8 +147,8 @@ void App::HandleMouse(const BoardLayout& layout) {
 void App::HandlePromotion(Point board_center) {
   if (!player_.is_choosing_promotion()) return;
 
-  const std::optional<PieceType> piece =
-      DrawPromotionPicker(board_center, game_.position().side_to_move());
+  const std::optional<PieceType> piece = DrawPromotionPicker(
+      board_center, match_.game().position().side_to_move());
   if (!piece) return;
   if (const std::optional<Move> move = player_.ChoosePromotion(*piece)) {
     Play(*move, Arrival::kSlides);
@@ -141,12 +157,8 @@ void App::HandlePromotion(Point board_center) {
 
 void App::HandlePanel(const Areas& areas) {
   const FpsLimit previous_limit = settings_.fps_limit;
-  const PanelAction action =
-      side_panel_.Draw({.game = game_,
-                        .setup = setup_,
-                        .frame_rate = frame_rate_,
-                        .can_undo = CanUndo()},
-                       settings_, areas.panel_corner, areas.panel);
+  const PanelAction action = side_panel_.Draw(match_, frame_rate_, settings_,
+                                              areas.panel_corner, areas.panel);
   if (settings_.fps_limit != previous_limit) {
     window_->SetVsync(settings_.fps_limit != FpsLimit::kUnlimited);
   }
@@ -167,72 +179,43 @@ void App::HandlePanel(const Areas& areas) {
 }
 
 void App::StartGame(const GameSetup& setup) {
-  computer_.Stop();
+  match_.Start(setup);
   player_.Reset();
-  slide_.Start({});
-  game_ = Game();
-  setup_ = setup;
+  StartSlide({});
   // Everyone sees the board from their own side.
-  bottom_ = setup_.computer == Color::kWhite ? Color::kBlack : Color::kWhite;
-}
-
-bool App::IsComputersTurn() const {
-  return setup_.computer == game_.position().side_to_move() &&
-         game_.GetOutcome() == Outcome::kOngoing;
+  bottom_ = setup.computer == Color::kWhite ? Color::kBlack : Color::kWhite;
 }
 
 void App::LetComputerPlay() {
   // Let the player's own piece arrive first, so the eye can follow both moves.
-  if (!IsComputersTurn() || slide_.is_running()) return;
-
-  if (!computer_.is_thinking()) {
-    computer_.StartThinking(game_, setup_.level);
-  } else if (const std::optional<Move> move = computer_.TakeMove()) {
+  if (slide_.is_running()) return;
+  if (const std::optional<Move> move = match_.AskComputer()) {
     Play(*move, Arrival::kSlides);
   }
 }
 
 void App::Play(const Move& move, Arrival arrival) {
-  if (!game_.Play(move)) return;
-  // The board has changed, so an older slide would move the wrong piece.
-  slide_.Start({});
-  if (!settings_.slide_pieces) return;
+  if (!match_.Play(move)) return;
 
-  std::vector<Move> sliding;
-  if (arrival == Arrival::kSlides) sliding.push_back(move);
-  const PieceType moved = game_.history().back().piece.type;
-  if (const std::optional<Move> rook = CastlingRookMove(moved, move)) {
-    sliding.push_back(*rook);
-  }
-  slide_.Start(std::move(sliding));
-}
-
-bool App::CanUndo() const {
-  // The computer's first move is not the player's to take back.
-  const std::size_t first = setup_.computer == Color::kWhite ? 1 : 0;
-  return game_.history().size() > first;
+  std::vector<Move> sliding = PieceMoves(match_.game().history().back());
+  if (arrival == Arrival::kDropped) sliding.erase(sliding.begin());
+  StartSlide(std::move(sliding));
 }
 
 void App::Undo() {
-  if (!CanUndo()) return;
-  computer_.Stop();
   player_.Reset();
-
   std::vector<Move> sliding;
-  // Against the computer, also take back its answer, so that the player can try
-  // something else.
-  do {
-    const PlayedMove undone = game_.history().back();
-    game_.Undo();
-    sliding.push_back(Reversed(undone.move));
-    if (const std::optional<Move> rook =
-            CastlingRookMove(undone.piece.type, undone.move)) {
-      sliding.push_back(Reversed(*rook));
+  for (const PlayedMove& undone : match_.Undo()) {
+    for (const Move& move : PieceMoves(undone)) {
+      sliding.push_back(Reversed(move));
     }
-  } while (setup_.computer == game_.position().side_to_move());
+  }
+  StartSlide(std::move(sliding));
+}
 
-  slide_.Start(settings_.slide_pieces ? std::move(sliding)
-                                      : std::vector<Move>());
+void App::StartSlide(std::vector<Move> moves) {
+  if (!settings_.slide_pieces) moves.clear();
+  slide_.Start(std::move(moves));
 }
 
 bool App::IsDragging() const {
@@ -278,11 +261,11 @@ App::Areas App::CurrentAreas() const {
 }
 
 Highlights App::CurrentHighlights() const {
-  const Position& position = game_.position();
+  const Position& position = match_.game().position();
   Highlights highlights;
   highlights.inspected_move = side_panel_.hovered_move();
-  if (!game_.history().empty()) {
-    highlights.last_move = game_.history().back().move;
+  if (!match_.game().history().empty()) {
+    highlights.last_move = match_.game().history().back().move;
   }
   if (IsInCheck(position, position.side_to_move())) {
     highlights.check = position.KingSquare(position.side_to_move());

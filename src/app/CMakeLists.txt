@@ -2,6 +2,10 @@
 add_library(chess2d_input STATIC human_player.cc)
 target_link_libraries(chess2d_input PUBLIC chess2d_core)
 
+# Runs a game between its players. No window code either.
+add_library(chess2d_match STATIC match.cc)
+target_link_libraries(chess2d_match PUBLIC chess2d_ai)
+
 # WIN32 stops Windows from opening a console window beside the game.
 add_executable(chess2d WIN32
   app.cc
@@ -20,7 +24,7 @@ add_executable(chess2d WIN32
   slide.cc
   window.cc)
 target_link_libraries(chess2d PRIVATE
-  chess2d_ai chess2d_input chess2d_render glad glfw imgui)
+  chess2d_input chess2d_match chess2d_render glad glfw imgui)
 target_compile_definitions(chess2d PRIVATE
   CHESS2D_VERSION="${PROJECT_VERSION}")
 if(WIN32)

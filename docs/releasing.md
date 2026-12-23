@@ -1,0 +1,77 @@
+# Publishing a release
+
+Pushing a version tag publishes the game for Linux and Windows. GitHub does all
+the work; this page explains what happens and how to start it.
+
+## What happens
+
+```mermaid
+flowchart LR
+  tag[Tag v2.0.0] --> linux[Linux: build, test, package]
+  tag --> windows[Windows: build, test, package]
+  tag --> lint[Format and lint]
+  linux --> publish[Publish]
+  windows --> publish
+  lint --> publish
+  publish --> page[Release page]
+```
+
+- The first three jobs are the ones that run for every pull request.
+  `release.yml` calls `ci.yml`, so there is one set of build steps, and the
+  packages are tried long before a release.
+- If any of them fails, nothing is published.
+- The last job stops if the tag and the version inside the game differ.
+
+## What people get
+
+| File | Content |
+|---|---|
+| `chess2d-VERSION-linux-x86_64.tar.gz` | The game for Linux |
+| `chess2d-VERSION-windows-amd64.zip` | The game for Windows |
+| `SHA256SUMS.txt` | Checksums, to notice a damaged download |
+
+Each archive holds one folder with the executable, a short `README.txt` and the
+licences of the libraries. `cmake/Packaging.cmake` decides what goes in.
+
+## Making a release
+
+1. Raise the version in `CMakeLists.txt` in a pull request, following
+   [semantic versioning](https://semver.org/). The packages of that pull request
+   can be downloaded from its **Checks** page. Try them, on a real Windows
+   computer too.
+2. After merging, tag that commit:
+
+   ```bash
+   git switch master
+   git pull
+   git tag -a v2.0.0 -m "2D Chess OpenGL 2.0.0"
+   git push origin v2.0.0
+   ```
+
+3. A few minutes later, the release is on the **Releases** page. Its notes list
+   the merged pull requests and can be edited.
+
+If a check fails, fix the problem and release the next version. Do not move a tag
+that people may already have downloaded.
+
+## Checking a download
+
+```bash
+sha256sum --check --ignore-missing SHA256SUMS.txt
+gh attestation verify chess2d-*.tar.gz --repo eslam5464/2d-chess-opengl
+```
+
+The first command shows that the file is complete. The second shows that GitHub
+built it from this repository, and from which commit. It checks a signed record
+called an **attestation**, and needs the [GitHub CLI](https://cli.github.com/).
+
+This is not the kind of signature that Windows looks for. Such a certificate costs
+money every year, so Windows warns about the program the first time.
+
+## Making a package yourself
+
+```bash
+cmake --preset linux-release
+cmake --build --preset linux-release
+(cd build/linux-release && cpack)
+```

@@ -11,6 +11,7 @@ page is added together with the feature it describes.
 | [User interface](user-interface.md) | What the player sees, and why it looks that way |
 | [Rendering](rendering.md) | How a position becomes triangles, and triangles a picture |
 | [Building the game](building.md) | How to make a Linux or Windows executable |
+| [Publishing a release](releasing.md) | How a version tag becomes downloads for Linux and Windows |
 | [Review of the 2019 code](review-of-2019-code.md) | What the original did well, what went wrong, and what the rebuild learns from it |
 | [Ideas](ideas.md) | What could be added later |
 
@@ -38,3 +39,4 @@ why, and what follows from it.
 | [0015](decisions/0015-move-list-without-notation.md) | Show moves without chess notation |
 | [0016](decisions/0016-draw-until-nothing-moves.md) | Draw until nothing moves |
 | [0017](decisions/0017-no-common-player-interface.md) | Do not give human and computer players a common interface |
+| [0018](decisions/0018-publish-what-ci-tested.md) | Publish the packages that CI built and tested |

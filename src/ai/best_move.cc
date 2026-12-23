@@ -6,8 +6,8 @@
 #include <vector>
 
 #include "ai/evaluation.h"
-#include "core/draw_rules.h"
 #include "core/move_generation.h"
+#include "core/outcome.h"
 
 namespace chess2d {
 namespace {
@@ -31,6 +31,21 @@ struct RankedMove {
   int score;
 };
 
+void SortBestFirst(std::vector<RankedMove>& ranked) {
+  std::stable_sort(ranked.begin(), ranked.end(),
+                   [](const RankedMove& a, const RankedMove& b) {
+                     return a.score > b.score;
+                   });
+}
+
+// Returns the moves in the same order, without their scores.
+std::vector<Move> MovesOf(const std::vector<RankedMove>& ranked) {
+  std::vector<Move> moves;
+  moves.reserve(ranked.size());
+  for (const RankedMove& entry : ranked) moves.push_back(entry.move);
+  return moves;
+}
+
 bool IsCaptureOrPromotion(const Position& position, const Move& move) {
   return move.promotion || position.CaptureSquare(move);
 }
@@ -46,19 +61,17 @@ int Promise(const Position& position, const Move& move) {
   return promise;
 }
 
-// Puts the most promising moves first. Alpha-beta skips more that way.
-void SortByPromise(const Position& position, std::vector<Move>& moves) {
+// Returns the moves with the most promising first. Alpha-beta skips more that
+// way.
+std::vector<Move> ByPromise(const Position& position,
+                            const std::vector<Move>& moves) {
   std::vector<RankedMove> ranked;
   ranked.reserve(moves.size());
   for (const Move& move : moves) {
     ranked.push_back({move, Promise(position, move)});
   }
-  std::stable_sort(ranked.begin(), ranked.end(),
-                   [](const RankedMove& a, const RankedMove& b) {
-                     return a.score > b.score;
-                   });
-  std::transform(ranked.begin(), ranked.end(), moves.begin(),
-                 [](const RankedMove& entry) { return entry.move; });
+  SortBestFirst(ranked);
+  return MovesOf(ranked);
 }
 
 // One search for the best move. It tries every move, every answer to it and so
@@ -82,9 +95,8 @@ class Search {
   }
 
   std::optional<Move> Run() {
-    std::vector<Move> moves = LegalMoves(root_);
+    std::vector<Move> moves = ByPromise(root_, LegalMoves(root_));
     if (moves.empty()) return std::nullopt;
-    SortByPromise(root_, moves);
 
     Move best = moves.front();
     if (moves.size() == 1) return best;
@@ -95,8 +107,7 @@ class Search {
       const std::vector<RankedMove> ranked = Rank(moves, depth);
       if (is_stopped_) break;
       best = Choose(ranked);
-      std::transform(ranked.begin(), ranked.end(), moves.begin(),
-                     [](const RankedMove& entry) { return entry.move; });
+      moves = MovesOf(ranked);
       if (std::abs(ranked.front().score) > kForcedMate) break;
     }
     return best;
@@ -116,10 +127,7 @@ class Search {
       ranked.push_back({move, score});
       best = std::max(best, score);
     }
-    std::stable_sort(ranked.begin(), ranked.end(),
-                     [](const RankedMove& a, const RankedMove& b) {
-                       return a.score > b.score;
-                     });
+    SortBestFirst(ranked);
     return ranked;
   }
 
@@ -155,14 +163,9 @@ class Search {
     if (ShouldStop()) return kDraw;  // Run() ignores this round.
 
     std::vector<Move> moves = LegalMoves(position);
-    if (moves.empty()) {
-      return IsInCheck(position, position.side_to_move()) ? distance - kMate
-                                                          : kDraw;
-    }
-    if (position.halfmove_clock() >= kFiftyMoveRuleHalfmoves ||
-        HasInsufficientMaterial(position)) {
-      return kDraw;
-    }
+    const Outcome outcome = OutcomeWithoutHistory(position, moves);
+    if (outcome == Outcome::kCheckmate) return distance - kMate;
+    if (outcome != Outcome::kOngoing) return kDraw;
 
     int best = -kInfinity;
     if (depth <= 0) {
@@ -176,8 +179,7 @@ class Search {
         return !IsCaptureOrPromotion(position, move);
       });
     }
-    SortByPromise(position, moves);
-    for (const Move& move : moves) {
+    for (const Move& move : ByPromise(position, moves)) {
       const int score =
           -ScoreAfter(position, move, depth - 1, distance + 1, -beta, -alpha);
       best = std::max(best, score);

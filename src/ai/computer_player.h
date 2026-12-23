@@ -2,7 +2,7 @@
 #define CHESS2D_AI_COMPUTER_PLAYER_H_
 
 #include <functional>
-#include <mutex>
+#include <future>
 #include <optional>
 #include <random>
 #include <thread>
@@ -38,16 +38,14 @@ class ComputerPlayer {
   void Stop();
 
   // Reports whether a move was asked for and not taken yet.
-  bool is_thinking() const { return is_thinking_; }
+  bool is_thinking() const { return move_.valid(); }
 
  private:
   const std::function<void()> on_move_ready_;
   std::random_device random_;
-  bool is_thinking_ = false;
-
-  // Protects `move_`, the only thing that both threads use.
-  std::mutex mutex_;
-  std::optional<Move> move_;
+  // Receives the move from the second thread. Valid from the question until the
+  // answer is taken.
+  std::future<std::optional<Move>> move_;
 
   // Must be last. Destroying it stops the search and waits for its end, and
   // until then the search uses the members above.

@@ -7,19 +7,11 @@
 
 #include "core/move.h"
 #include "core/move_description.h"
+#include "core/outcome.h"
 #include "core/piece.h"
 #include "core/position.h"
 
 namespace chess2d {
-
-enum class Outcome {
-  kOngoing,
-  kCheckmate,
-  kStalemate,
-  kFiftyMoveRule,
-  kThreefoldRepetition,
-  kInsufficientMaterial,
-};
 
 // A move together with everything needed to describe it later.
 struct PlayedMove {

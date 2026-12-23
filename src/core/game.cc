@@ -2,7 +2,6 @@
 
 #include <algorithm>
 
-#include "core/draw_rules.h"
 #include "core/move_generation.h"
 #include "core/notation.h"
 
@@ -34,20 +33,12 @@ bool Game::Undo() {
 }
 
 Outcome Game::GetOutcome() const {
-  // Checkmate comes first: it wins even on the last of the fifty moves.
-  if (LegalMoves(position()).empty()) {
-    return IsInCheck(position(), position().side_to_move())
-               ? Outcome::kCheckmate
-               : Outcome::kStalemate;
+  const Outcome outcome =
+      OutcomeWithoutHistory(position(), LegalMoves(position()));
+  if (outcome == Outcome::kOngoing && IsThreefoldRepetition()) {
+    return Outcome::kThreefoldRepetition;
   }
-  if (HasInsufficientMaterial(position())) {
-    return Outcome::kInsufficientMaterial;
-  }
-  if (position().halfmove_clock() >= kFiftyMoveRuleHalfmoves) {
-    return Outcome::kFiftyMoveRule;
-  }
-  if (IsThreefoldRepetition()) return Outcome::kThreefoldRepetition;
-  return Outcome::kOngoing;
+  return outcome;
 }
 
 std::optional<Color> Game::Winner() const {

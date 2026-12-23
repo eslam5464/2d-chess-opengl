@@ -94,6 +94,10 @@ never from our own code.
 - Name branches `type/short-description` in lowercase with hyphens, such as
   `feature/chess-rules` or `fix/knight-moves`. Types: `feature`, `fix`, `docs`,
   `refactor`, `test`, `chore`. Do not use an AI tool's name as the type.
+- Open one pull request per phase of work, on its own branch. Name the branch
+  after what it adds, never after the phase.
+- If it builds on a pull request that is not merged yet, use that branch as the
+  base.
 - Start commit messages with a verb, such as "Add castling". Say why in the
   body when it is not obvious.
 

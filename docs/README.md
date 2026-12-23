@@ -5,6 +5,8 @@ page is added together with the feature it describes.
 
 | Read this | To find out |
 |---|---|
+| [Architecture](architecture.md) | How the code is organized and which rules must stay true |
+| [Building the game](building.md) | How to make a Linux or Windows executable |
 | [Review of the 2019 code](review-of-2019-code.md) | What the original did well, what went wrong, and what the rebuild learns from it |
 
 ## Decisions
@@ -17,3 +19,7 @@ why, and what follows from it.
 | [0001](decisions/0001-rebuild-instead-of-refactor.md) | Rebuild instead of refactoring the 2019 code |
 | [0002](decisions/0002-one-guide-for-ai-agents.md) | Keep one guide for all AI agents |
 | [0003](decisions/0003-google-cpp-style.md) | Follow the Google C++ Style Guide |
+| [0004](decisions/0004-cmake-with-presets.md) | Build with CMake and presets |
+| [0005](decisions/0005-cpp20.md) | Use C++20 |
+| [0006](decisions/0006-glfw-glad-opengl33.md) | Use OpenGL 3.3 with GLFW and glad |
+| [0007](decisions/0007-download-libraries-with-fetchcontent.md) | Download libraries with FetchContent |

@@ -14,7 +14,7 @@ const char* HintFor(Level level) {
     case Level::kMedium:
       return "Sees simple traps";
     case Level::kHard:
-      return "Thinks for 2 seconds";
+      return "Thinks as far as it can";
   }
   return "";
 }

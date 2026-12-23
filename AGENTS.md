@@ -77,6 +77,7 @@ through these public interfaces:
 2. `BestMove()`: the computer player
 3. Screen point to board square: clicks after resizing or flipping
 4. `HumanPlayer`: pressing, dragging and releasing the mouse
+5. `Match`: whose turn it is, and what an undo takes back
 
 Take expected results from an outside source such as published perft counts,
 never from our own code.

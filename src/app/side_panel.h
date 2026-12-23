@@ -6,19 +6,12 @@
 
 #include "app/frame_rate.h"
 #include "app/game_setup.h"
+#include "app/match.h"
 #include "app/settings.h"
 #include "core/game.h"
 #include "render/geometry.h"
 
 namespace chess2d {
-
-// What the panel shows. It only looks at these.
-struct PanelContent {
-  const Game& game;
-  const GameSetup& setup;
-  const FrameRate& frame_rate;
-  bool can_undo;
-};
 
 // What the player asked for by pressing a button.
 enum class PanelAction { kNone, kNewGame, kUndo, kFlipBoard };
@@ -32,8 +25,8 @@ class SidePanel {
   // Draws the panel and returns the button that was just pressed. Writes what
   // the player chooses into `settings`. Call it between Gui::BeginFrame() and
   // Gui::Render(). Sizes are in window units.
-  PanelAction Draw(const PanelContent& content, Settings& settings,
-                   Point top_left, Size size);
+  PanelAction Draw(const Match& match, const FrameRate& frame_rate,
+                   Settings& settings, Point top_left, Size size);
 
   // Returns who plays in the game that PanelAction::kNewGame asks for.
   const GameSetup& next_setup() const { return next_setup_; }
@@ -45,8 +38,7 @@ class SidePanel {
   // Each view takes the place of the others, so that the board stays visible.
   enum class View { kGame, kNewGame, kSettings };
 
-  PanelAction DrawGameView(const PanelContent& content,
-                           const Settings& settings);
+  PanelAction DrawGameView(const Match& match, const Settings& settings);
   PanelAction DrawNewGame();
   // Fills the rest of the panel, except for `room_below`.
   void DrawMoves(const Game& game, float room_below);

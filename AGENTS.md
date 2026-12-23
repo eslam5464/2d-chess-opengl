@@ -4,8 +4,8 @@ A desktop chess game in C++20 and OpenGL 3.3 for Linux and Windows. It is a
 rebuild of a 2019 college project and a learning project, so clear code and
 clear reasons matter as much as working features.
 
-**Status:** a complete game against the computer or another person. Downloads for
-Linux and Windows come next.
+**Status:** a complete game against the computer or another person. A version tag
+publishes it for Linux and Windows; see `docs/releasing.md`.
 
 ## Commands
 
@@ -32,6 +32,7 @@ are in `docs/building.md`.
 | `src/app/` | Window, input, side panel, `main.cc` | Everything above |
 | `tests/` | Tests | What they test |
 | `cmake/` | Compiler settings, library versions, toolchains | |
+| `packaging/` | Files that go into the downloads | |
 | `third_party/` | Generated or copied code | Nothing of ours |
 | `docs/` | Explanations and decisions | |
 

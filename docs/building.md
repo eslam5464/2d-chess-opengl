@@ -91,9 +91,9 @@ versions may format a few lines differently.
 ## What the executables need
 
 Each build is a single file. The C++ library is inside it, so there is nothing
-else to install.
+else to install. [Publishing a release](releasing.md) explains how they are packed.
 
 | System | Needs |
 |---|---|
-| Linux | A desktop, an OpenGL 3.3 driver, and glibc at least as new as on the computer that built it |
+| Linux | A desktop, an OpenGL 3.3 driver, and glibc at least as new as on the computer that built it (2.35 for the published download) |
 | Windows | 64-bit Windows and an OpenGL 3.3 driver |

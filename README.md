@@ -3,8 +3,8 @@
 A chess game drawn entirely from triangles and rectangles with OpenGL.
 
 > [!NOTE]
-> This 2019 college project is being rebuilt with modern C++ and OpenGL for
-> Linux and Windows. There is nothing to download yet.
+> This is a 2019 college project, rebuilt with modern C++ and OpenGL for Linux
+> and Windows.
 
 ![A finished game. The mouse rests on the last move, which is explained in words](docs/images/board.png)
 
@@ -14,6 +14,24 @@ A chess game drawn entirely from triangles and rectangles with OpenGL.
 - A move list you can read without knowing chess notation, with every move
   explained in words
 - Square names, captured pieces, undo and a board that can be turned around
+
+## Download
+
+Get the file for your system from the
+[releases page](https://github.com/eslam5464/2d-chess-opengl/releases) and unpack
+it. There is nothing to install.
+
+| System | File | Start the game |
+|---|---|---|
+| Linux | `chess2d-…-linux-x86_64.tar.gz` | Run `./chess2d` in the unpacked folder |
+| Windows | `chess2d-…-windows-amd64.zip` | Open `chess2d.exe` |
+
+You need a graphics driver with OpenGL 3.3. On Linux, the system must be about as
+new as Ubuntu 22.04 (glibc 2.35).
+
+Windows may warn that it does not know the program, because it is not signed. If
+you trust this download, choose **More info** and then **Run anyway**. You can also
+[check where it was built](docs/releasing.md#checking-a-download).
 
 ## Build it yourself
 

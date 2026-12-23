@@ -1,9 +1,14 @@
 # WIN32 stops Windows from opening a console window beside the game.
 add_executable(chess2d WIN32
+  app.cc
   error_message.cc
+  gui.cc
+  human_player.cc
   main.cc
+  promotion_picker.cc
+  side_panel.cc
   window.cc)
-target_link_libraries(chess2d PRIVATE chess2d_render glad glfw)
+target_link_libraries(chess2d PRIVATE chess2d_render glad glfw imgui)
 target_compile_definitions(chess2d PRIVATE
   CHESS2D_VERSION="${PROJECT_VERSION}")
 if(MSVC)

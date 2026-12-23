@@ -12,7 +12,8 @@ over. All of it lives in `src/core/` and runs without a window.
 | `Move` | From, to, and the piece a pawn becomes |
 | `Position` | One moment in a game: pieces, whose turn, castling rights, en passant |
 | `LegalMoves()` | Every move the side to move may play |
-| `Game` | A whole game: plays moves, takes them back, knows the result |
+| `Game` | A whole game: plays moves, takes them back, lists them, knows the result |
+| `Notation()` | Write a move the way chess players do |
 
 ## How a legal move is found
 
@@ -74,6 +75,25 @@ rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
 The parts are the pieces from the top rank down (capitals are White, digits are
 empty squares), the side to move, castling rights, the en passant square, and two
 move counters. Tests use it to set up any situation in one line.
+
+## Writing moves down
+
+`Game` keeps every move together with its name in standard algebraic notation,
+which the side panel shows.
+
+| Written | Meaning |
+|---|---|
+| `e4` | A pawn moves to e4 |
+| `Nf3` | A knight moves to f3 |
+| `exd5` | The pawn on the e-file captures on d5 |
+| `Nbd2` | The knight from the b-file, because another could go there too |
+| `O-O`, `O-O-O` | Castling on the king's side, the queen's side |
+| `e8=Q` | A pawn becomes a queen |
+| `+`, `#` | Check, checkmate |
+
+The name depends on the position before the move, so it is worked out when the
+move is played. A test replays a complete game from 1858 and compares every move
+with the published record.
 
 ## How we know the rules are right
 

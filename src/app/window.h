@@ -30,6 +30,10 @@ class Window {
   Window(const Window&) = delete;
   Window& operator=(const Window&) = delete;
 
+  // Stops the user from making the window smaller than this, in the units of
+  // WindowSize().
+  void SetMinimumSize(Size size);
+
   // Reports whether the user has asked to close the window.
   bool ShouldClose() const;
 
@@ -43,6 +47,12 @@ class Window {
   // Returns the drawing area in pixels. On high-density screens this is larger
   // than the window size.
   Size FramebufferSize() const;
+
+  // Returns the size in the units of mouse positions.
+  Size WindowSize() const;
+
+  // Gives libraries that work with GLFW directly access to the window.
+  GLFWwindow* handle() const { return handle_; }
 
  private:
   explicit Window(GLFWwindow* handle);

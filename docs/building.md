@@ -5,7 +5,8 @@ Windows. Each system needs a few tools once, followed by the same three
 commands.
 
 > [!TIP]
-> The first configure downloads GLFW, so it needs an internet connection.
+> The first configure downloads GLFW and Dear ImGui, so it needs an internet
+> connection.
 
 ## Linux
 

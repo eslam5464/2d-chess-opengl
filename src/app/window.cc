@@ -27,6 +27,8 @@ GLFWwindow* CreateOpenGl33Window(const std::string& title, Size size) {
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
   glfwWindowHint(GLFW_SAMPLES, kSamplesPerPixel);
+  // Open a larger window if the user has enlarged everything on the screen.
+  glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_TRUE);
   return glfwCreateWindow(size.width, size.height, title.c_str(), nullptr,
                           nullptr);
 }
@@ -68,6 +70,11 @@ Window::~Window() {
   glfwTerminate();
 }
 
+void Window::SetMinimumSize(Size size) {
+  glfwSetWindowSizeLimits(handle_, size.width, size.height, GLFW_DONT_CARE,
+                          GLFW_DONT_CARE);
+}
+
 bool Window::ShouldClose() const {
   return glfwWindowShouldClose(handle_) == GLFW_TRUE;
 }
@@ -79,6 +86,12 @@ void Window::WaitForEvents() { glfwWaitEvents(); }
 Size Window::FramebufferSize() const {
   Size size;
   glfwGetFramebufferSize(handle_, &size.width, &size.height);
+  return size;
+}
+
+Size Window::WindowSize() const {
+  Size size;
+  glfwGetWindowSize(handle_, &size.width, &size.height);
   return size;
 }
 

@@ -8,8 +8,8 @@
 namespace chess2d {
 
 // The pieces from the 2019 version, built from rectangles and right-angled
-// triangles. Measurements are fractions of the piece's own size: (0, 0) is its
-// bottom left corner and (1, 1) its top right.
+// triangles. Only the pawn has a new shape. Measurements are fractions of the
+// piece's own size: (0, 0) is its bottom left corner and (1, 1) its top right.
 
 struct Box {
   float left;

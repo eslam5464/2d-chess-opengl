@@ -1,6 +1,6 @@
 # 0014: Draw a few frames for each event
 
-- Status: accepted
+- Status: replaced by [0016](0016-draw-until-nothing-moves.md)
 - Date: 2026-12-23
 
 ## Context

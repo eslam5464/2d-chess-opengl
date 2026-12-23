@@ -6,6 +6,8 @@
 #include <vector>
 
 #include "core/move.h"
+#include "core/move_description.h"
+#include "core/piece.h"
 #include "core/position.h"
 
 namespace chess2d {
@@ -19,10 +21,15 @@ enum class Outcome {
   kInsufficientMaterial,
 };
 
-// A move together with its name in chess notation, such as "Nf3".
+// A move together with everything needed to describe it later.
 struct PlayedMove {
   Move move;
+  // The piece that moved. A promoted pawn is still a pawn here.
+  Piece piece;
+  std::optional<Piece> captured;
+  // The move in chess notation, such as "Nf3".
   std::string notation;
+  MoveDescription description;
 };
 
 // One game of chess from its first position to its end. It accepts only legal

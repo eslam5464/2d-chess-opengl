@@ -2,10 +2,16 @@
 #define CHESS2D_APP_APP_H_
 
 #include <memory>
+#include <optional>
+#include <vector>
 
+#include "app/frame_limiter.h"
+#include "app/frame_rate.h"
 #include "app/gui.h"
 #include "app/human_player.h"
+#include "app/settings.h"
 #include "app/side_panel.h"
+#include "app/slide.h"
 #include "app/window.h"
 #include "core/game.h"
 #include "render/board_layout.h"
@@ -39,9 +45,22 @@ class App {
   // Reacts to the mouse, then draws the result.
   void DrawFrame();
 
-  void HandleBoardClick(const BoardLayout& layout);
-  void HandlePanel(PanelAction action);
+  void HandleMouse(const BoardLayout& layout);
+  void HandlePanel(const Areas& areas);
   void HandlePromotion(Point board_center);
+
+  // Plays a move. Pieces slide to their new square, except one that the player
+  // has just dropped there.
+  enum class Arrival { kSlides, kDropped };
+  void Play(const Move& move, Arrival arrival);
+  void Undo();
+
+  bool IsDragging() const;
+  // Reports whether the picture changes even without new input.
+  bool IsMoving() const { return IsDragging() || slide_.is_running(); }
+
+  std::optional<Point> MousePixel() const;
+  std::vector<LiftedPiece> LiftedPieces(const BoardLayout& layout) const;
 
   Areas CurrentAreas() const;
   Highlights CurrentHighlights() const;
@@ -55,6 +74,10 @@ class App {
 
   Game game_;
   HumanPlayer player_;
+  Slide slide_;
+  Settings settings_;
+  FrameLimiter frame_limiter_;
+  FrameRate frame_rate_;
   Color bottom_ = Color::kWhite;
 };
 

@@ -6,11 +6,13 @@ A chess game drawn entirely from triangles and rectangles with OpenGL.
 > This 2019 college project is being rebuilt with modern C++ and OpenGL for
 > Linux and Windows. There is nothing to download yet.
 
-![A game in progress, with the possible moves of a bishop marked](docs/images/board.png)
+![A finished game. The mouse rests on the last move, which is explained in words](docs/images/board.png)
 
 - All chess rules, including castling, en passant, promotion and every draw
-- Marks for possible moves, the last move and check
-- Move list, undo and a board that can be turned around
+- Click or drag the pieces; possible moves, the last move and check are marked
+- A move list you can read without knowing chess notation, with every move
+  explained in words
+- Square names, captured pieces, undo and a board that can be turned around
 
 Two people can play on one computer. A computer opponent comes next.
 
@@ -24,7 +26,8 @@ cmake --build --preset linux-release
 ./build/linux-release/bin/chess2d
 ```
 
-Click a piece, then click where it should go.
+Click a piece and then a square, or drag it there. The
+[user interface](docs/user-interface.md) page explains the rest.
 [Building the game](docs/building.md) covers Windows, and how to make a Windows
 executable on Linux.
 

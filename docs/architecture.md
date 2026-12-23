@@ -16,7 +16,7 @@ flowchart TD
 
 | Layer | State |
 |---|---|
-| `app` | Opens the window, turns clicks into moves, shows the side panel |
+| `app` | Opens the window, turns the mouse into moves, shows the side panel |
 | `core` | Knows all the [chess rules](chess-rules.md) |
 | `render` | [Draws](rendering.md) the board and pieces |
 | `ai` | Planned |
@@ -39,29 +39,37 @@ flowchart TD
 | `App` | Connect everything and run the main loop |
 | `Window` | Own the window |
 | `Gui` | Own Dear ImGui, the library for buttons and text, and read the mouse |
-| `SidePanel` | Show the status, buttons and moves, and report which button was pressed |
+| `SidePanel` | Show the status and moves, and report which button was pressed |
+| `DrawSettingsView()` | Let the player change the settings |
+| `BoardOverlay` | Draw square names and pieces in the air on top of the board |
 | `DrawPromotionPicker()` | Ask what a pawn should become |
-| `HumanPlayer` | Turn clicks into a move |
+| `HumanPlayer` | Turn pressing, dragging and releasing the mouse into a move |
+| `Slide` | Know where a sliding piece is at this moment |
+| `FrameLimiter` | Wait, so that no more pictures are drawn than the player wants |
+| `FrameRate` | Measure how many pictures are drawn |
 
 Only `App` knows all the others. `SidePanel` does not undo a move itself; it
 returns `PanelAction::kUndo`, and `App` asks `Game` to do it. `HumanPlayer` also
 only suggests a move. So there is one place to look when the game changes in an
 unexpected way.
 
-## From a click to a move
+`HumanPlayer` uses no window code. It is a separate library, `chess2d_input`, so
+its tests need no screen.
+
+## From the mouse to a move
 
 ```mermaid
 flowchart LR
-    click["Click"] --> square["BoardLayout<br/>which square?"]
+    click["Press or release"] --> square["BoardLayout<br/>which square?"]
     square --> player["HumanPlayer<br/>select or move?"]
     player --> game["Game<br/>play it"]
     game --> draw["BoardView<br/>draw the result"]
 ```
 
-The first click selects a piece. The second plays a move if `LegalMoves()`
-contains it, and otherwise selects another piece or cancels. When a pawn reaches
-the last rank, `HumanPlayer` waits until the player has chosen a new piece.
-Clicking elsewhere on the board cancels the move.
+The player can click twice or drag; [User interface](user-interface.md) lists the
+exact rules. Either way a move is played only if `LegalMoves()` contains it. When
+a pawn reaches the last rank, `HumanPlayer` waits until the player has chosen a
+new piece. Clicking elsewhere on the board cancels the move.
 
 ## Resources clean up after themselves
 
@@ -87,12 +95,13 @@ console there.
 ```mermaid
 flowchart LR
     input["React to the mouse"] --> draw["Draw"] --> swap["Swap buffers"]
-    swap -- "3 times" --> input
-    swap --> wait["Wait for events"] --> input
+    swap --> limit["Wait for the<br/>FPS limit"]
+    limit -- "something moves" --> input
+    limit -- "nothing moves" --> wait["Sleep until<br/>an event"] --> input
 ```
 
 Drawing happens on a hidden image, the back buffer. Swapping shows it in one
-step, so a half-drawn board is never visible. The program then sleeps until
-there is a click, key press or resize, because a chess board does not change on
-its own. [Decision 0014](decisions/0014-draw-a-few-frames-per-event.md) explains
-why each event is drawn three times.
+step, so a half-drawn board is never visible. While a piece is dragged or slides,
+the program keeps drawing. Otherwise it sleeps until there is a click, key press
+or resize. [Decision 0016](decisions/0016-draw-until-nothing-moves.md) explains
+the details.

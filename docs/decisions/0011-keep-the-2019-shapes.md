@@ -26,4 +26,5 @@ any piece in any colour and size, and outlines work for all of them at once.
 - Changing a piece means editing numbers in `src/render/piece_shapes.cc`.
 - Pieces are drawn in their true proportions. In 2019 they were flattened,
   because squares were 100 by 75 pixels.
-- Pawns are drawn smaller than in 2019, because they looked too much like rooks.
+- Pawns looked too much like rooks. They are drawn smaller than in 2019, and since
+  2026-12-24 they have a round head. The other pieces are unchanged.

@@ -21,6 +21,8 @@ void ApplyStyle(float scale) {
   style.WindowRounding = 0;
   style.WindowBorderSize = 0;
   style.Colors[ImGuiCol_WindowBg] = {0.10F, 0.12F, 0.15F, 1.0F};
+  // Text behind a box must not shine through.
+  style.Colors[ImGuiCol_PopupBg] = {0.05F, 0.06F, 0.08F, 1.0F};
   style.FontSizeBase = kFontSize;
   style.ScaleAllSizes(scale);
   style.FontScaleDpi = scale;
@@ -64,12 +66,23 @@ void Gui::Render() {
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-std::optional<Point> Gui::ClickOutsidePanels() const {
-  const ImGuiIO& io = ImGui::GetIO();
-  if (io.WantCaptureMouse || !ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-    return std::nullopt;
-  }
-  return Point{io.MousePos.x, io.MousePos.y};
+std::optional<Point> Gui::MousePosition() const {
+  if (!ImGui::IsMousePosValid()) return std::nullopt;
+  const ImVec2 position = ImGui::GetMousePos();
+  return Point{position.x, position.y};
+}
+
+bool Gui::WasPressedOutsidePanels() const {
+  return !ImGui::GetIO().WantCaptureMouse &&
+         ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+}
+
+bool Gui::WasReleased() const {
+  return ImGui::IsMouseReleased(ImGuiMouseButton_Left);
+}
+
+bool Gui::IsDragging() const {
+  return ImGui::IsMouseDragging(ImGuiMouseButton_Left);
 }
 
 bool Gui::HasWaitingInput() const {

@@ -6,6 +6,7 @@ add_library(chess2d_render STATIC
   board_mesh.cc
   board_view.cc
   mesh.cc
+  piece_mesh.cc
   piece_shapes.cc
   shader_program.cc
   vertex_buffer.cc)

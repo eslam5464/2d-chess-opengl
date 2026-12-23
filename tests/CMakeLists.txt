@@ -23,3 +23,9 @@ target_link_libraries(input_tests PRIVATE
   chess2d_input Catch2::Catch2WithMain)
 target_include_directories(input_tests PRIVATE "${PROJECT_SOURCE_DIR}")
 add_test(NAME mouse_input COMMAND input_tests)
+
+add_executable(ai_tests ai/best_move_test.cc)
+target_link_libraries(ai_tests PRIVATE
+  chess2d_ai Catch2::Catch2WithMain)
+target_include_directories(ai_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+add_test(NAME computer_player COMMAND ai_tests)

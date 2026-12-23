@@ -7,7 +7,7 @@ full board. The code is in `src/render/`.
 
 ```mermaid
 flowchart LR
-    position["Position"] --> mesh["Mesh<br/>list of triangles"]
+    position["Position<br/>and highlights"] --> mesh["Mesh<br/>list of triangles"]
     layout["BoardLayout<br/>where squares are"] --> mesh
     mesh --> buffer["VertexBuffer<br/>copy to graphics card"]
     buffer --> vertex["Vertex shader<br/>place each corner"]
@@ -22,7 +22,8 @@ flowchart LR
 | `Mesh` | Collect coloured triangles |
 | `VertexBuffer` | Own memory on the graphics card |
 | `ShaderProgram` | Own the small programs that run on the graphics card |
-| `BoardView` | Put it all together for one position |
+| `BuildBoardMesh()` | Decide what a position looks like: squares, marks and pieces |
+| `BoardView` | Send that to the graphics card and draw it |
 
 ## What changed since 2019
 
@@ -62,8 +63,8 @@ at four places and mixes the results, so slanted lines do not look like stairs.
 
 ## Highlights
 
-`BoardView` receives a `Highlights` value that says which squares to mark. It
-only draws them; `App` decides what they are.
+`BuildBoardMesh()` receives a `Highlights` value that says which squares to mark.
+`App` decides what they are.
 
 | Mark | Meaning |
 |---|---|

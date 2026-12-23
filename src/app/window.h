@@ -30,6 +30,10 @@ class Window {
   Window(const Window&) = delete;
   Window& operator=(const Window&) = delete;
 
+  // Stops the user from making the window smaller than this, in the units of
+  // WindowSize().
+  void SetMinimumSize(Size size);
+
   // Reports whether the user has asked to close the window.
   bool ShouldClose() const;
 

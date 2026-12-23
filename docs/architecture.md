@@ -40,6 +40,7 @@ flowchart TD
 | `Window` | Own the window |
 | `Gui` | Own Dear ImGui, the library for buttons and text, and read the mouse |
 | `SidePanel` | Show the status, buttons and moves, and report which button was pressed |
+| `DrawPromotionPicker()` | Ask what a pawn should become |
 | `HumanPlayer` | Turn clicks into a move |
 
 Only `App` knows all the others. `SidePanel` does not undo a move itself; it

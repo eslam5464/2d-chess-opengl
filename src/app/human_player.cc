@@ -14,11 +14,10 @@ std::optional<Move> HumanPlayer::ClickSquare(const Position& position,
   if (!square) return std::nullopt;
 
   if (from) {
-    const std::vector<Move> moves = LegalMoves(position);
-    const auto move =
-        std::find_if(moves.begin(), moves.end(), [&](const Move& candidate) {
-          return candidate.from == *from && candidate.to == *square;
-        });
+    const std::vector<Move> moves = LegalMovesFrom(position, *from);
+    const auto move = std::find_if(
+        moves.begin(), moves.end(),
+        [&](const Move& candidate) { return candidate.to == *square; });
     if (move != moves.end()) {
       if (!move->promotion) return *move;
       selected_ = from;

@@ -22,7 +22,8 @@ class HumanPlayer {
   // Completes the waiting promotion. Returns nothing if none is waiting.
   std::optional<Move> ChoosePromotion(PieceType piece);
 
-  // Forgets the selection. Call this when the position changes.
+  // Forgets the selection. Call this when the position changes in any other way
+  // than by the move returned here.
   void Reset();
 
   std::optional<Square> selected() const { return selected_; }

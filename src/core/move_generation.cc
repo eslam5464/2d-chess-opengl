@@ -223,4 +223,10 @@ bool IsInCheck(const Position& position, Color color) {
   return IsAttacked(position, position.KingSquare(color), Opponent(color));
 }
 
+std::vector<Move> LegalMovesFrom(const Position& position, Square from) {
+  std::vector<Move> moves = LegalMoves(position);
+  std::erase_if(moves, [from](const Move& move) { return move.from != from; });
+  return moves;
+}
+
 }  // namespace chess2d

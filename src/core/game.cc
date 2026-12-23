@@ -39,15 +39,14 @@ bool HasInsufficientMaterial(const Position& position) {
   int dark_bishops = 0;
   for (int rank = 0; rank < kBoardSize; ++rank) {
     for (int file = 0; file < kBoardSize; ++file) {
-      const std::optional<Piece> piece =
-          position.PieceAt(*Square::At(file, rank));
+      const Square square = *Square::At(file, rank);
+      const std::optional<Piece> piece = position.PieceAt(square);
       if (!piece || piece->type == PieceType::kKing) continue;
 
       if (piece->type == PieceType::kKnight) {
         ++knights;
       } else if (piece->type == PieceType::kBishop) {
-        const bool is_dark = (file + rank) % 2 == 0;
-        ++(is_dark ? dark_bishops : light_bishops);
+        ++(square.is_dark() ? dark_bishops : light_bishops);
       } else {
         return false;
       }

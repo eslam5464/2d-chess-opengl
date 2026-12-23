@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "app/error_message.h"
+#include "app/promotion_picker.h"
 #include "core/move_generation.h"
 
 namespace chess2d {
@@ -12,10 +13,17 @@ namespace {
 
 constexpr Size kInitialWindowSize = {1000, 750};
 constexpr float kPanelWidth = 250;
+// Leaves room for the side panel and a usable board.
+constexpr Size kMinimumWindowSize = {560, 360};
 
 // A new part of the user interface needs a second frame to find its size, and a
 // third to react to the mouse there.
 constexpr int kFramesPerEvent = 3;
+
+Size Scaled(Size size, float scale) {
+  return {static_cast<int>(static_cast<float>(size.width) * scale),
+          static_cast<int>(static_cast<float>(size.height) * scale)};
+}
 
 }  // namespace
 
@@ -35,6 +43,7 @@ std::unique_ptr<App> App::Create() {
     ShowErrorMessage("Could not prepare the side panel.");
     return nullptr;
   }
+  window->SetMinimumSize(Scaled(kMinimumWindowSize, gui->scale()));
   return std::unique_ptr<App>(
       new App(std::move(window), std::move(board_view), std::move(gui)));
 }
@@ -57,25 +66,18 @@ void App::Run() {
 }
 
 void App::DrawFrame() {
-  const Size framebuffer = window_->FramebufferSize();
   const Areas areas = CurrentAreas();
-  const Point board_corner =
-      ToFramebufferPixels({static_cast<float>(areas.board.width),
-                           static_cast<float>(areas.board.height)},
-                          window_->WindowSize(), framebuffer);
-  const Size board_pixels = {static_cast<int>(board_corner.x),
-                             static_cast<int>(board_corner.y)};
 
   gui_->BeginFrame();
   // The board is still where the player saw it when clicking. Flipping comes
   // after this, and the layout for drawing is made last.
-  HandleBoardClick(BoardLayout(board_pixels, bottom_));
-  HandlePromotion(areas.board);
-  const Point panel_corner = {static_cast<float>(areas.board.width), 0};
-  HandlePanel(side_panel_.Draw(game_, panel_corner, areas.panel));
+  HandleBoardClick(BoardLayout(areas.board_pixels, bottom_));
+  HandlePromotion(areas.board_center);
+  HandlePanel(side_panel_.Draw(game_, areas.panel_corner, areas.panel));
 
   board_view_->Draw(game_.position(), CurrentHighlights(),
-                    BoardLayout(board_pixels, bottom_), framebuffer);
+                    BoardLayout(areas.board_pixels, bottom_),
+                    window_->FramebufferSize());
   gui_->Render();
   window_->SwapBuffers();
 }
@@ -88,18 +90,16 @@ void App::HandleBoardClick(const BoardLayout& layout) {
                                           window_->FramebufferSize());
   const std::optional<Move> move =
       player_.ClickSquare(game_.position(), layout.SquareAt(pixel));
-  if (move) Play(*move);
+  if (move) game_.Play(*move);
 }
 
-void App::HandlePromotion(Size board_area) {
+void App::HandlePromotion(Point board_center) {
   if (!player_.is_choosing_promotion()) return;
 
-  const Point center = {static_cast<float>(board_area.width) / 2,
-                        static_cast<float>(board_area.height) / 2};
-  const std::optional<PieceType> piece = DrawPromotionPicker(center);
+  const std::optional<PieceType> piece = DrawPromotionPicker(board_center);
   if (!piece) return;
   if (const std::optional<Move> move = player_.ChoosePromotion(*piece)) {
-    Play(*move);
+    game_.Play(*move);
   }
 }
 
@@ -121,17 +121,22 @@ void App::HandlePanel(PanelAction action) {
   }
 }
 
-void App::Play(const Move& move) {
-  game_.Play(move);
-  player_.Reset();
-}
-
 App::Areas App::CurrentAreas() const {
   const Size window = window_->WindowSize();
   const int panel_width =
       std::min(window.width, static_cast<int>(kPanelWidth * gui_->scale()));
-  return {{window.width - panel_width, window.height},
-          {panel_width, window.height}};
+  const int board_width = window.width - panel_width;
+  const auto board_right = static_cast<float>(board_width);
+  const auto bottom = static_cast<float>(window.height);
+  const Point board_pixels = ToFramebufferPixels({board_right, bottom}, window,
+                                                 window_->FramebufferSize());
+  return {
+      .board_pixels = {static_cast<int>(board_pixels.x),
+                       static_cast<int>(board_pixels.y)},
+      .board_center = {board_right / 2, bottom / 2},
+      .panel_corner = {board_right, 0},
+      .panel = {panel_width, window.height},
+  };
 }
 
 Highlights App::CurrentHighlights() const {
@@ -143,9 +148,9 @@ Highlights App::CurrentHighlights() const {
   if (IsInCheck(position, position.side_to_move())) {
     highlights.check = position.KingSquare(position.side_to_move());
   }
-  highlights.selected = player_.selected();
-  for (const Move& move : LegalMoves(position)) {
-    if (move.from == highlights.selected) {
+  if (const std::optional<Square> selected = player_.selected()) {
+    highlights.selected = selected;
+    for (const Move& move : LegalMovesFrom(position, *selected)) {
       highlights.targets.push_back(move.to);
     }
   }

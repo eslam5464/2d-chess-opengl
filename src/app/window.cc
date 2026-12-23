@@ -22,9 +22,6 @@ std::string LastGlfwError() {
 // edges. This is called multisampling.
 constexpr int kSamplesPerPixel = 4;
 
-// Leaves room for the side panel and a usable board.
-constexpr Size kSmallestWindow = {560, 360};
-
 GLFWwindow* CreateOpenGl33Window(const std::string& title, Size size) {
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
@@ -56,8 +53,6 @@ std::unique_ptr<Window> Window::Open(const std::string& title, Size size) {
 
   // From here on the Window object is responsible for cleaning up.
   std::unique_ptr<Window> window(new Window(handle));
-  glfwSetWindowSizeLimits(handle, kSmallestWindow.width, kSmallestWindow.height,
-                          GLFW_DONT_CARE, GLFW_DONT_CARE);
   glfwMakeContextCurrent(handle);
   if (gladLoadGL(glfwGetProcAddress) == 0) {
     ShowErrorMessage("Could not load the OpenGL functions.");
@@ -73,6 +68,11 @@ Window::Window(GLFWwindow* handle) : handle_(handle) {}
 Window::~Window() {
   glfwDestroyWindow(handle_);
   glfwTerminate();
+}
+
+void Window::SetMinimumSize(Size size) {
+  glfwSetWindowSizeLimits(handle_, size.width, size.height, GLFW_DONT_CARE,
+                          GLFW_DONT_CARE);
 }
 
 bool Window::ShouldClose() const {

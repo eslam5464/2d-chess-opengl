@@ -17,8 +17,9 @@ flowchart TD
 | Layer | State |
 |---|---|
 | `app` | Opens the window and runs the loop |
-| `core` | Knows all the [chess rules](chess-rules.md). Not connected to the window yet |
-| `render`, `ai` | Planned |
+| `core` | Knows all the [chess rules](chess-rules.md) |
+| `render` | [Draws](rendering.md) the board and pieces |
+| `ai` | Planned |
 
 ## Rules that must stay true
 

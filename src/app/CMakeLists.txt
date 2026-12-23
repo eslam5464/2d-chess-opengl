@@ -3,7 +3,7 @@ add_executable(chess2d WIN32
   error_message.cc
   main.cc
   window.cc)
-target_link_libraries(chess2d PRIVATE chess2d_options glad glfw)
+target_link_libraries(chess2d PRIVATE chess2d_render glad glfw)
 target_compile_definitions(chess2d PRIVATE
   CHESS2D_VERSION="${PROJECT_VERSION}")
 if(MSVC)

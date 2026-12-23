@@ -1,0 +1,74 @@
+# Rendering
+
+This page explains how a chess position becomes a picture, from one triangle to a
+full board. The code is in `src/render/`.
+
+## The path to the screen
+
+```mermaid
+flowchart LR
+    position["Position"] --> mesh["Mesh<br/>list of triangles"]
+    layout["BoardLayout<br/>where squares are"] --> mesh
+    mesh --> buffer["VertexBuffer<br/>copy to graphics card"]
+    buffer --> vertex["Vertex shader<br/>place each corner"]
+    vertex --> fragment["Fragment shader<br/>colour each pixel"]
+    fragment --> screen["Window"]
+```
+
+| Type | Its one job |
+|---|---|
+| `BoardLayout` | Say where each square is, and which square is at a point |
+| `piece_shapes` | Describe the pieces as numbers |
+| `Mesh` | Collect coloured triangles |
+| `VertexBuffer` | Own memory on the graphics card |
+| `ShaderProgram` | Own the small programs that run on the graphics card |
+| `BoardView` | Put it all together for one position |
+
+## What changed since 2019
+
+The old code sent one corner at a time with `glVertex2f`. Each call goes through
+the driver, and modern OpenGL removed it.
+
+Now the program prepares all triangles in ordinary memory, copies them to the
+graphics card at once, and draws them with one call. The start position is about
+4,400 triangles.
+
+## The two shaders
+
+A shader is a small program that runs on the graphics card, many copies at a
+time.
+
+- **The vertex shader** runs once for each corner. We measure in pixels from the
+  top left, like the mouse. OpenGL measures from -1 to 1 with up as positive, so
+  the shader converts.
+- **The fragment shader** runs for each pixel inside a triangle. Ours returns the
+  triangle's colour.
+
+They are text inside the program and are compiled by the graphics driver when the
+game starts. If the driver refuses them, the player sees its message.
+
+## The pieces
+
+Each piece is a list of rectangles and right-angled triangles, the same shapes as
+in [2019](review-of-2019-code.md). The numbers are fractions of the piece's size,
+so pieces stay sharp at any window size.
+
+**Outlines** make a white piece visible on a light square. The piece is drawn
+eight times in the outline colour, each time moved a little in another direction,
+then once more on top in its own colour. What sticks out is the outline.
+
+**Smooth edges** come from multisampling. The graphics card measures each pixel
+at four places and mixes the results, so slanted lines do not look like stairs.
+
+## From a click to a square
+
+`BoardLayout` answers two questions: where is a square, and which square is here?
+Drawing uses the first and clicking will use the second. Both come from the same
+numbers, so they cannot disagree. In 2019 the click code assumed an 800 by 600
+window and was wrong after a resize.
+
+On high-density screens the mouse is reported in larger units than the pixels we
+draw. `ToFramebufferPixels()` converts between them.
+
+This part is plain arithmetic, so it is a separate library, `chess2d_layout`, and
+its tests need no screen.

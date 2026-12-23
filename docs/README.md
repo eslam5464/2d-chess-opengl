@@ -7,6 +7,7 @@ page is added together with the feature it describes.
 |---|---|
 | [Architecture](architecture.md) | How the code is organized and which rules must stay true |
 | [Chess rules](chess-rules.md) | How legal moves are found, how a game ends, and how we know it is right |
+| [Rendering](rendering.md) | How a position becomes triangles, and triangles a picture |
 | [Building the game](building.md) | How to make a Linux or Windows executable |
 | [Review of the 2019 code](review-of-2019-code.md) | What the original did well, what went wrong, and what the rebuild learns from it |
 
@@ -27,3 +28,5 @@ why, and what follows from it.
 | [0008](decisions/0008-try-moves-on-a-copy.md) | Find legal moves by trying them on a copy |
 | [0009](decisions/0009-no-class-per-piece.md) | Do not give each kind of piece its own class |
 | [0010](decisions/0010-test-with-catch2.md) | Test with Catch2 |
+| [0011](decisions/0011-keep-the-2019-shapes.md) | Keep the 2019 piece shapes, stored as data |
+| [0012](decisions/0012-rebuild-the-picture-every-time.md) | Rebuild the whole picture every time |

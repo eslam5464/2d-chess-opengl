@@ -4,8 +4,22 @@ A desktop chess game in C++20 and OpenGL 3.3 for Linux and Windows. It is a
 rebuild of a 2019 college project and a learning project, so clear code and
 clear reasons matter as much as working features.
 
-**Status:** the 2019 code has been removed and the rebuild is starting. Build
-and test commands are added here together with the build system.
+**Status:** the build works and opens an empty window. The rules come next.
+
+## Commands
+
+```bash
+cmake --preset linux-debug          # configure; also linux-release, mingw-release
+cmake --build --preset linux-debug  # build
+ctest --preset linux-debug          # test
+
+# Format, then lint (needs a linux-debug build)
+git ls-files 'src/*.cc' 'src/*.h' 'tests/*.cc' 'tests/*.h' | xargs clang-format -i
+git ls-files 'src/*.cc' 'tests/*.cc' | xargs clang-tidy --quiet -p build/linux-debug
+```
+
+Run the debug game with `ASAN_OPTIONS=detect_leaks=0`. Setup and Windows steps
+are in `docs/building.md`.
 
 ## Where things go
 
@@ -16,6 +30,7 @@ and test commands are added here together with the build system.
 | `src/render/` | OpenGL drawing | `core` |
 | `src/app/` | Window, input, side panel, `main.cc` | Everything above |
 | `tests/` | Tests | What they test |
+| `cmake/` | Compiler settings, library versions, toolchains | |
 | `third_party/` | Generated or copied code | Nothing of ours |
 | `docs/` | Explanations and decisions | |
 

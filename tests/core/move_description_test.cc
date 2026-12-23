@@ -21,7 +21,7 @@ MoveDescription DescribeLast(Game game,
     CAPTURE(move);
     REQUIRE(game.Play(MoveFrom(move)));
   }
-  return game.history().back().description;
+  return DescribeMove(game.history().back());
 }
 
 TEST_CASE("A move says which piece went where") {

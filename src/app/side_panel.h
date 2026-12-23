@@ -1,54 +1,49 @@
 #ifndef CHESS2D_APP_SIDE_PANEL_H_
 #define CHESS2D_APP_SIDE_PANEL_H_
 
-#include <cstddef>
 #include <optional>
 
 #include "app/frame_rate.h"
 #include "app/game_setup.h"
 #include "app/match.h"
+#include "app/move_list.h"
 #include "app/settings.h"
-#include "core/game.h"
+#include "core/move.h"
 #include "render/geometry.h"
 
 namespace chess2d {
 
-// What the player asked for by pressing a button.
-enum class PanelAction { kNone, kNewGame, kUndo, kFlipBoard };
+// What the player did in the panel during one frame.
+struct PanelResult {
+  // Who plays, if a new game should start.
+  std::optional<GameSetup> new_game;
+  bool undo = false;
+  bool flip_board = false;
+  // The move in the list that the mouse rests on.
+  std::optional<Move> hovered_move;
+};
 
 // The strip beside the board: whose turn it is, and below that the game
 // (buttons, captured pieces and the moves so far), the questions before a new
-// game, or the settings. It only reads the game and reports button presses; the
-// caller acts on them.
+// game, or the settings. It only reads the game; the caller acts on the result.
 class SidePanel {
  public:
-  // Draws the panel and returns the button that was just pressed. Writes what
-  // the player chooses into `settings`. Call it between Gui::BeginFrame() and
-  // Gui::Render(). Sizes are in window units.
-  PanelAction Draw(const Match& match, const FrameRate& frame_rate,
+  // Draws the panel. Writes what the player chooses into `settings` at once.
+  // Call it between Gui::BeginFrame() and Gui::Render(). Sizes are in window
+  // units.
+  PanelResult Draw(const Match& match, const FrameRate& frame_rate,
                    Settings& settings, Point top_left, Size size);
-
-  // Returns who plays in the game that PanelAction::kNewGame asks for.
-  const GameSetup& next_setup() const { return next_setup_; }
-
-  // Returns the move in the list that the mouse rested on during Draw().
-  const std::optional<Move>& hovered_move() const { return hovered_move_; }
 
  private:
   // Each view takes the place of the others, so that the board stays visible.
   enum class View { kGame, kNewGame, kSettings };
 
-  PanelAction DrawGameView(const Match& match, const Settings& settings);
-  PanelAction DrawNewGame();
-  // Fills the rest of the panel, except for `room_below`.
-  void DrawMoves(const Game& game, float room_below);
+  PanelResult DrawGameView(const Match& match, const Settings& settings);
 
   View view_ = View::kGame;
+  // The answers in the new game view, kept while the player chooses.
   GameSetup next_setup_;
-  std::optional<Move> hovered_move_;
-
-  // How many moves the list had last time. When it grows, scroll to the end.
-  std::size_t moves_drawn_ = 0;
+  MoveList move_list_;
 };
 
 }  // namespace chess2d

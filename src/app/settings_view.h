@@ -6,9 +6,8 @@
 namespace chess2d {
 
 // Draws all settings into the current panel. Every change goes into `settings`
-// at once, so the player sees the effect while choosing. Returns true when the
-// player wants to go back to the game.
-bool DrawSettingsView(Settings& settings);
+// at once, so the player sees the effect while choosing.
+void DrawSettingsView(Settings& settings);
 
 }  // namespace chess2d
 

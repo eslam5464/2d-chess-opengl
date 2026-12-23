@@ -24,7 +24,7 @@ std::vector<PlayedMove> Match::Undo() {
   do {
     undone.push_back(game_.history().back());
     game_.Undo();
-  } while (IsComputersTurn());
+  } while (WhoseTurn() == Turn::kComputer);
   return undone;
 }
 
@@ -34,13 +34,14 @@ bool Match::CanUndo() const {
   return game_.history().size() > first;
 }
 
-bool Match::IsComputersTurn() const {
-  return setup_.computer == game_.position().side_to_move() &&
-         game_.GetOutcome() == Outcome::kOngoing;
+Turn Match::WhoseTurn() const {
+  if (game_.GetOutcome() != Outcome::kOngoing) return Turn::kNobody;
+  return setup_.computer == game_.position().side_to_move() ? Turn::kComputer
+                                                            : Turn::kHuman;
 }
 
 std::optional<Move> Match::AskComputer() {
-  if (!IsComputersTurn()) return std::nullopt;
+  if (WhoseTurn() != Turn::kComputer) return std::nullopt;
   if (!computer_.is_thinking()) computer_.StartThinking(game_, setup_.level);
   return computer_.TakeMove();
 }

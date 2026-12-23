@@ -28,12 +28,13 @@ BoardOverlay::BoardOverlay(const BoardLayout& layout, Size window,
       square_size_(layout.square_size() * units_per_pixel_),
       text_size_(square_size_ * kTextSize) {}
 
-void BoardOverlay::DrawEdgeNames(Color bottom) const {
+void BoardOverlay::DrawEdgeNames() const {
   const float size = layout_.square_size();
   const float margin = size * kBoardMargin;
   // The names stay below and at the left when the board is turned.
-  const int bottom_rank = bottom == Color::kWhite ? 0 : kBoardSize - 1;
-  const int left_file = bottom == Color::kWhite ? 0 : kBoardSize - 1;
+  const bool white_at_bottom = layout_.bottom() == Color::kWhite;
+  const int bottom_rank = white_at_bottom ? 0 : kBoardSize - 1;
+  const int left_file = white_at_bottom ? 0 : kBoardSize - 1;
   for (int i = 0; i < kBoardSize; ++i) {
     const Square below = *Square::At(i, bottom_rank);
     const Point file_corner = layout_.TopLeft(below);

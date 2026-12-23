@@ -2,27 +2,15 @@
 #define CHESS2D_CORE_GAME_H_
 
 #include <optional>
-#include <string>
 #include <vector>
 
 #include "core/move.h"
-#include "core/move_description.h"
 #include "core/outcome.h"
 #include "core/piece.h"
+#include "core/played_move.h"
 #include "core/position.h"
 
 namespace chess2d {
-
-// A move together with everything needed to describe it later.
-struct PlayedMove {
-  Move move;
-  // The piece that moved. A promoted pawn is still a pawn here.
-  Piece piece;
-  std::optional<Piece> captured;
-  // The move in chess notation, such as "Nf3".
-  std::string notation;
-  MoveDescription description;
-};
 
 // One game of chess from its first position to its end. It accepts only legal
 // moves, so a Game can never hold an impossible position.

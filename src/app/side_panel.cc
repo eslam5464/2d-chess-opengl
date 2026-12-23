@@ -7,9 +7,9 @@
 #include <vector>
 
 #include "app/new_game_view.h"
+#include "app/panel_parts.h"
 #include "app/piece_picture.h"
 #include "app/settings_view.h"
-#include "core/castling.h"
 #include "core/material.h"
 #include "core/move_generation.h"
 #include "core/names.h"
@@ -24,21 +24,9 @@ constexpr float kStatusLines = 2;
 
 // How far apart captured pieces are, compared to their size.
 constexpr float kCaptureSpacing = 0.8F;
-// The space inside the box that explains a move, compared to the panel's.
-constexpr float kBoxPadding = 0.7F;
-// Measured in lines of text.
-constexpr float kArrowLength = 0.8F;
-constexpr float kWordGap = 0.3F;
-// Fractions of the arrow's length and of its head.
-constexpr float kArrowHead = 0.5F;
-constexpr float kArrowThickness = 0.25F;
-
-constexpr ImGuiTableFlags kMoveTable = ImGuiTableFlags_ScrollY |
-                                       ImGuiTableFlags_RowBg |
-                                       ImGuiTableFlags_SizingStretchProp;
 
 std::string TurnText(const Match& match) {
-  if (match.IsComputersTurn()) return "Computer is thinking";
+  if (match.WhoseTurn() == Turn::kComputer) return "Computer is thinking";
   const Position& position = match.game().position();
   const Color side = position.side_to_move();
   std::string text =
@@ -60,7 +48,7 @@ std::string StatusOf(const Match& match) {
     case Outcome::kOngoing:
       return TurnText(match);
     case Outcome::kCheckmate:
-      return WinText(Opponent(side), match.setup());
+      return WinText(*game.Winner(), match.setup());
     case Outcome::kStalemate:
       return "Draw: " + NameOf(side) + " has no legal move.";
     case Outcome::kFiftyMoveRule:
@@ -154,96 +142,9 @@ void DrawCaptures(const Game& game, Color color) {
   }
 }
 
-// Writes text in the middle of a row that is as high as a picture.
-void RowText(const std::string& text) {
-  const float top = ImGui::GetCursorPosY();
-  ImGui::SetCursorPosY(top + (PictureSize() - ImGui::GetTextLineHeight()) / 2);
-  ImGui::TextUnformatted(text.c_str());
-}
-
-// Draws an arrow to the right in such a row. The font does not have one.
-void RowArrow() {
-  const float length = ImGui::GetTextLineHeight() * kArrowLength;
-  const float head = length * kArrowHead;
-  const ImVec2 corner = ImGui::GetCursorScreenPos();
-  ImGui::Dummy({length, PictureSize()});
-
-  const ImU32 color = ImGui::GetColorU32(ImGuiCol_TextDisabled);
-  const ImVec2 tip = {corner.x + length, corner.y + PictureSize() / 2};
-  ImDrawList& draw_list = *ImGui::GetWindowDrawList();
-  draw_list.AddLine({corner.x, tip.y}, {tip.x - head, tip.y}, color,
-                    head * kArrowThickness);
-  draw_list.AddTriangleFilled({tip.x - head, tip.y - head / 2}, tip,
-                              {tip.x - head, tip.y + head / 2}, color);
-}
-
-// Explains a move in words, in a box next to the item drawn last. The box stays
-// in the panel, so that it never covers the squares marked on the board.
-void DrawExplanation(const PlayedMove& played) {
-  const float gap = ImGui::GetStyle().ItemSpacing.y;
-  // As wide as the whole panel, so that a sentence fits on one line.
-  const ImVec2 margin = ImGui::GetStyle().WindowPadding;
-  const float left = ImGui::GetWindowPos().x - margin.x;
-  const float width = ImGui::GetWindowWidth() + 2 * margin.x;
-  const bool fits_below =
-      ImGui::GetItemRectMax().y < ImGui::GetMainViewport()->Size.y / 2;
-  if (fits_below) {
-    ImGui::SetNextWindowPos({left, ImGui::GetItemRectMax().y + gap});
-  } else {
-    ImGui::SetNextWindowPos({left, ImGui::GetItemRectMin().y - gap},
-                            ImGuiCond_Always, {0, 1});
-  }
-  ImGui::SetNextWindowSize({width, 0});
-  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,
-                      {margin.x * kBoxPadding, margin.y * kBoxPadding});
-  ImGui::BeginTooltip();
-  ImGui::TextWrapped("%s", played.description.sentence.c_str());
-  for (const std::string& note : played.description.notes) {
-    ImGui::TextWrapped("%s", note.c_str());
-  }
-  ImGui::TextDisabled("Notation: %s", played.notation.c_str());
-  ImGui::EndTooltip();
-  ImGui::PopStyleVar();
-}
-
-// Describes a move without chess notation: a picture of the piece, where it
-// came from and where it went.
-void DrawMove(const PlayedMove& played) {
-  const Move& move = played.move;
-  ImGui::BeginGroup();
-  const float top = ImGui::GetCursorPosY();
-  const float gap = ImGui::GetTextLineHeight() * kWordGap;
-  // Every part of the row starts at the same height.
-  const auto next_part = [top, gap] {
-    ImGui::SameLine(0, gap);
-    ImGui::SetCursorPosY(top);
-  };
-
-  PiecePicture(played.piece);
-  next_part();
-  if (CastlingRookMove(played.piece.type, move)) {
-    RowText("castles");
-  } else {
-    RowText(move.from.Name());
-    next_part();
-    if (played.captured) {
-      RowText("x");
-    } else {
-      RowArrow();
-    }
-    next_part();
-    RowText(move.to.Name());
-  }
-  if (move.promotion) {
-    next_part();
-    PiecePicture({*move.promotion, played.piece.color});
-  }
-  ImGui::EndGroup();
-}
-
 }  // namespace
 
-PanelAction SidePanel::Draw(const Match& match, const FrameRate& frame_rate,
+PanelResult SidePanel::Draw(const Match& match, const FrameRate& frame_rate,
                             Settings& settings, Point top_left, Size size) {
   ImGui::SetNextWindowPos({top_left.x, top_left.y});
   ImGui::SetNextWindowSize(
@@ -251,37 +152,32 @@ PanelAction SidePanel::Draw(const Match& match, const FrameRate& frame_rate,
   ImGui::Begin("Side panel", nullptr,
                ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove);
 
-  hovered_move_.reset();
   DrawStatus(match);
-  PanelAction action = PanelAction::kNone;
+  PanelResult result;
+  const bool goes_back = view_ != View::kGame && DrawBackButton();
   switch (view_) {
     case View::kGame:
-      action = DrawGameView(match, settings);
+      result = DrawGameView(match, settings);
       break;
     case View::kNewGame:
-      action = DrawNewGame();
+      if (DrawNewGameView(next_setup_)) {
+        result.new_game = next_setup_;
+        view_ = View::kGame;
+      }
       break;
     case View::kSettings:
-      if (DrawSettingsView(settings)) view_ = View::kGame;
+      DrawSettingsView(settings);
       break;
   }
+  if (goes_back) view_ = View::kGame;
   if (settings.show_fps) DrawFrameRate(frame_rate);
   ImGui::End();
-  return action;
+  return result;
 }
 
-PanelAction SidePanel::DrawNewGame() {
-  const NewGameChoice choice = DrawNewGameView(next_setup_);
-  if (choice == NewGameChoice::kNone) return PanelAction::kNone;
-  view_ = View::kGame;
-  return choice == NewGameChoice::kStart ? PanelAction::kNewGame
-                                         : PanelAction::kNone;
-}
-
-PanelAction SidePanel::DrawGameView(const Match& match,
+PanelResult SidePanel::DrawGameView(const Match& match,
                                     const Settings& settings) {
-  const Game& game = match.game();
-  PanelAction action = PanelAction::kNone;
+  PanelResult result;
   if (HalfButton("New game")) {
     // Offer the same kind of game again.
     next_setup_ = match.setup();
@@ -289,44 +185,19 @@ PanelAction SidePanel::DrawGameView(const Match& match,
   }
   ImGui::SameLine();
   ImGui::BeginDisabled(!match.CanUndo());
-  if (HalfButton("Undo")) action = PanelAction::kUndo;
+  result.undo = HalfButton("Undo");
   ImGui::EndDisabled();
-  if (HalfButton("Flip board")) action = PanelAction::kFlipBoard;
+  result.flip_board = HalfButton("Flip board");
   ImGui::SameLine();
   if (HalfButton("Settings")) view_ = View::kSettings;
 
-  DrawCaptures(game, Color::kWhite);
-  DrawCaptures(game, Color::kBlack);
+  DrawCaptures(match.game(), Color::kWhite);
+  DrawCaptures(match.game(), Color::kBlack);
   // Leave room for the frame rate below the list.
-  DrawMoves(game,
-            settings.show_fps ? ImGui::GetTextLineHeightWithSpacing() : 0);
-  return action;
-}
-
-void SidePanel::DrawMoves(const Game& game, float room_below) {
-  // BeginTable() returns false when there is no room to draw anything.
-  if (!ImGui::BeginTable("Moves", 3, kMoveTable, {0, -room_below})) return;
-  ImGui::TableSetupColumn("Number", ImGuiTableColumnFlags_WidthStretch, 0.3F);
-  ImGui::TableSetupColumn("White", ImGuiTableColumnFlags_WidthStretch, 1.0F);
-  ImGui::TableSetupColumn("Black", ImGuiTableColumnFlags_WidthStretch, 1.0F);
-
-  const std::vector<PlayedMove>& moves = game.history();
-  for (std::size_t i = 0; i < moves.size(); ++i) {
-    // Each row holds a move by White and the answer by Black.
-    if (i % 2 == 0) {
-      ImGui::TableNextColumn();
-      RowText(std::to_string(i / 2 + 1) + ".");
-    }
-    ImGui::TableNextColumn();
-    DrawMove(moves[i]);
-    if (ImGui::IsItemHovered()) {
-      DrawExplanation(moves[i]);
-      hovered_move_ = moves[i].move;
-    }
-  }
-  if (moves.size() > moves_drawn_) ImGui::SetScrollHereY(1.0F);
-  moves_drawn_ = moves.size();
-  ImGui::EndTable();
+  result.hovered_move = move_list_.Draw(
+      match.game(),
+      settings.show_fps ? ImGui::GetTextLineHeightWithSpacing() : 0);
+  return result;
 }
 
 }  // namespace chess2d

@@ -25,7 +25,8 @@ has to be learned first.
 
 - `PlayedMove` also stores the piece and what it captured. The captured pieces in
   the panel use the same facts.
-- `DescribeMove()` writes the sentence, and `Notation()` stays beside it.
+- `DescribeMove()` writes the sentence, and `Notation()` stays beside it. Both read
+  the facts in `PlayedMove`, so they cannot disagree about a move.
 - The font has no arrow, so the panel draws one.
 - `AddPiece()` draws the pictures from the same shapes as the board.
 - The panel is wider, 320 instead of 250.

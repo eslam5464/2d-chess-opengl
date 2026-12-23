@@ -13,6 +13,7 @@ over. All of it lives in `src/core/` and runs without a window.
 | `Position` | One moment in a game: pieces, whose turn, castling rights, en passant |
 | `LegalMoves()` | Every move the side to move may play |
 | `Game` | A whole game: plays moves, takes them back, lists them, knows the result |
+| `PlayedMove` | A move and what happened: captured piece, castling, check. Worked out once, when it is played |
 | `Notation()` | Write a move the way chess players do |
 
 ## How a legal move is found

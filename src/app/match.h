@@ -12,6 +12,9 @@
 
 namespace chess2d {
 
+// Who the game is waiting for. Nobody once it is over.
+enum class Turn { kHuman, kComputer, kNobody };
+
 // A game together with who plays it. It knows whose turn it is, when the
 // computer thinks, and how much an undo takes back. It uses no window code.
 class Match {
@@ -35,8 +38,7 @@ class Match {
   std::vector<PlayedMove> Undo();
   bool CanUndo() const;
 
-  // Reports whether the game waits for the computer. False once it is over.
-  bool IsComputersTurn() const;
+  Turn WhoseTurn() const;
 
   // Returns the computer's move once it has found one, without playing it. Call
   // this again and again; the first call makes it start thinking. Returns

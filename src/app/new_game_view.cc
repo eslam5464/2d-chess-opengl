@@ -25,9 +25,7 @@ void DrawLevel(const char* label, Level level, Level& chosen) {
 
 }  // namespace
 
-NewGameChoice DrawNewGameView(GameSetup& setup) {
-  if (DrawBackButton()) return NewGameChoice::kBack;
-
+bool DrawNewGameView(GameSetup& setup) {
   DrawHeading("Play against");
   if (ImGui::RadioButton("Computer", setup.computer.has_value()) &&
       !setup.computer) {
@@ -57,8 +55,7 @@ NewGameChoice DrawNewGameView(GameSetup& setup) {
   ImGui::EndDisabled();
 
   ImGui::Spacing();
-  return ImGui::Button("Start game", {-1, 0}) ? NewGameChoice::kStart
-                                              : NewGameChoice::kNone;
+  return ImGui::Button("Start game", {-1, 0});
 }
 
 }  // namespace chess2d

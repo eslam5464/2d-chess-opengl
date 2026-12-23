@@ -7,7 +7,6 @@
 #include "app/board_overlay.h"
 #include "app/error_message.h"
 #include "app/promotion_picker.h"
-#include "core/castling.h"
 #include "core/move_generation.h"
 
 namespace chess2d {
@@ -35,10 +34,7 @@ Move Reversed(const Move& move) {
 // comes first; castling also moves a rook.
 std::vector<Move> PieceMoves(const PlayedMove& played) {
   std::vector<Move> moves = {played.move};
-  if (const std::optional<Move> rook =
-          CastlingRookMove(played.piece.type, played.move)) {
-    moves.push_back(*rook);
-  }
+  if (played.castling_rook) moves.push_back(*played.castling_rook);
   return moves;
 }
 
@@ -102,11 +98,11 @@ void App::DrawFrame() {
   // after this, and the layout for drawing is made last.
   HandleMouse(BoardLayout(areas.board_pixels, bottom_));
   HandlePromotion(areas.board_center);
-  HandlePanel(areas);
+  const std::optional<Move> hovered_move = HandlePanel(areas);
   LetComputerPlay();
 
   const BoardLayout layout(areas.board_pixels, bottom_);
-  const Highlights highlights = CurrentHighlights();
+  const Highlights highlights = CurrentHighlights(hovered_move);
   const std::vector<LiftedPiece> lifted = LiftedPieces(layout);
   std::vector<Square> lifted_squares;
   lifted_squares.reserve(lifted.size());
@@ -118,7 +114,7 @@ void App::DrawFrame() {
 
   const BoardOverlay overlay(layout, window_->WindowSize(),
                              window_->FramebufferSize());
-  if (settings_.show_square_names) overlay.DrawEdgeNames(bottom_);
+  if (settings_.show_square_names) overlay.DrawEdgeNames();
   overlay.DrawMoveNames(highlights);
   overlay.DrawLiftedPieces(match_.game().position(), lifted);
   gui_->Render();
@@ -126,10 +122,7 @@ void App::DrawFrame() {
 }
 
 void App::HandleMouse(const BoardLayout& layout) {
-  if (match_.game().GetOutcome() != Outcome::kOngoing ||
-      match_.IsComputersTurn()) {
-    return;
-  }
+  if (match_.WhoseTurn() != Turn::kHuman) return;
 
   const std::optional<Point> pixel = MousePixel();
   const std::optional<Square> square =
@@ -156,27 +149,18 @@ void App::HandlePromotion(Point board_center) {
   }
 }
 
-void App::HandlePanel(const Areas& areas) {
+std::optional<Move> App::HandlePanel(const Areas& areas) {
   const FpsLimit previous_limit = settings_.fps_limit;
-  const PanelAction action = side_panel_.Draw(match_, frame_rate_, settings_,
+  const PanelResult result = side_panel_.Draw(match_, frame_rate_, settings_,
                                               areas.panel_corner, areas.panel);
   if (settings_.fps_limit != previous_limit) {
     window_->SetVsync(settings_.fps_limit != FpsLimit::kUnlimited);
   }
 
-  switch (action) {
-    case PanelAction::kNone:
-      return;
-    case PanelAction::kNewGame:
-      StartGame(side_panel_.next_setup());
-      return;
-    case PanelAction::kUndo:
-      Undo();
-      return;
-    case PanelAction::kFlipBoard:
-      bottom_ = Opponent(bottom_);
-      return;
-  }
+  if (result.new_game) StartGame(*result.new_game);
+  if (result.undo) Undo();
+  if (result.flip_board) bottom_ = Opponent(bottom_);
+  return result.hovered_move;
 }
 
 void App::StartGame(const GameSetup& setup) {
@@ -261,10 +245,11 @@ App::Areas App::CurrentAreas() const {
   };
 }
 
-Highlights App::CurrentHighlights() const {
+Highlights App::CurrentHighlights(
+    const std::optional<Move>& hovered_move) const {
   const Position& position = match_.game().position();
   Highlights highlights;
-  highlights.inspected_move = side_panel_.hovered_move();
+  highlights.inspected_move = hovered_move;
   if (!match_.game().history().empty()) {
     highlights.last_move = match_.game().history().back().move;
   }

@@ -29,6 +29,8 @@ class BoardLayout {
   // Returns the top left corner of a square.
   Point TopLeft(Square square) const;
 
+  Color bottom() const { return bottom_; }
+
   // Returns the length of one side of a square.
   float square_size() const { return square_size_; }
 

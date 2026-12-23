@@ -1,6 +1,5 @@
 #include "core/notation.h"
 
-#include "core/castling.h"
 #include "core/move_generation.h"
 
 namespace chess2d {
@@ -44,32 +43,35 @@ std::string Disambiguation(const Position& before, const Move& move) {
   return name;
 }
 
-// Returns "+" if the move gives check, "#" if it gives checkmate.
-std::string CheckMark(const Position& after) {
-  if (!IsInCheck(after, after.side_to_move())) return "";
-  return LegalMoves(after).empty() ? "#" : "+";
+std::string CheckMark(Threat threat) {
+  switch (threat) {
+    case Threat::kNone:
+      return "";
+    case Threat::kCheck:
+      return "+";
+    case Threat::kCheckmate:
+      return "#";
+  }
+  return "";
 }
 
 }  // namespace
 
-std::string Notation(const Position& before, const Move& move) {
-  const PieceType type = before.PieceAt(move.from)->type;
-  const std::string check_mark = CheckMark(before.After(move));
-  if (CastlingRookMove(type, move)) {
+std::string Notation(const Position& before, const PlayedMove& played) {
+  const Move& move = played.move;
+  const std::string check_mark = CheckMark(played.threat);
+  if (played.castling_rook) {
     const bool is_king_side = move.to.file() > move.from.file();
     return (is_king_side ? "O-O" : "O-O-O") + check_mark;
   }
 
-  const bool is_pawn = type == PieceType::kPawn;
-  const bool is_capture = before.CaptureSquare(move).has_value();
-
-  std::string text = PieceLetter(type);
-  if (!is_pawn) {
+  std::string text = PieceLetter(played.piece.type);
+  if (played.piece.type != PieceType::kPawn) {
     text += Disambiguation(before, move);
-  } else if (is_capture) {
+  } else if (played.captured) {
     text += move.from.Name().substr(0, 1);
   }
-  if (is_capture) text += 'x';
+  if (played.captured) text += 'x';
   text += move.to.Name();
   if (move.promotion) text += '=' + PieceLetter(*move.promotion);
   return text + check_mark;

@@ -47,7 +47,9 @@ class App {
   void DrawFrame();
 
   void HandleMouse(const BoardLayout& layout);
-  void HandlePanel(const Areas& areas);
+  // Draws the side panel and does what the player asked for there. Returns the
+  // move in the list that the mouse rests on.
+  std::optional<Move> HandlePanel(const Areas& areas);
   void HandlePromotion(Point board_center);
 
   // Plays a move. Pieces slide to their new square, except one that the player
@@ -71,7 +73,7 @@ class App {
   std::vector<LiftedPiece> LiftedPieces(const BoardLayout& layout) const;
 
   Areas CurrentAreas() const;
-  Highlights CurrentHighlights() const;
+  Highlights CurrentHighlights(const std::optional<Move>& hovered_move) const;
 
   // Members are destroyed in reverse order, so the window outlives everything
   // that draws in it.

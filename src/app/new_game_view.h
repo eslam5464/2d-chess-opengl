@@ -5,12 +5,10 @@
 
 namespace chess2d {
 
-enum class NewGameChoice { kNone, kStart, kBack };
-
 // Draws the questions before a new game into the current panel: who plays, on
-// which side and how well. Writes the answers into `setup`. Returns what the
-// player pressed; nothing starts before that is kStart.
-NewGameChoice DrawNewGameView(GameSetup& setup);
+// which side and how well. Writes the answers into `setup`. Returns true
+// when the player presses "Start game".
+bool DrawNewGameView(GameSetup& setup);
 
 }  // namespace chess2d
 

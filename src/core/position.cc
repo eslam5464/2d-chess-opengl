@@ -5,6 +5,8 @@
 #include <cstdlib>
 #include <vector>
 
+#include "core/castling.h"
+
 namespace chess2d {
 namespace {
 
@@ -229,23 +231,18 @@ std::optional<Position> Position::FromFen(std::string_view fen) {
 
 Position Position::After(const Move& move) const {
   const PieceType moved = PieceAt(move.from)->type;
-  const bool is_capture = PieceAt(move.to).has_value();
-  const bool is_castling = moved == PieceType::kKing &&
-                           std::abs(move.to.file() - move.from.file()) == 2;
-
-  const bool is_en_passant =
-      moved == PieceType::kPawn && move.to == en_passant_target_;
+  const std::optional<Square> capture = CaptureSquare(move);
   const bool is_double_step = moved == PieceType::kPawn &&
                               std::abs(move.to.rank() - move.from.rank()) == 2;
 
   Position next = *this;
+  if (capture) next.At(*capture) = std::nullopt;
   next.At(move.to) = next.At(move.from);
   next.At(move.from) = std::nullopt;
   if (move.promotion) next.At(move.to)->type = *move.promotion;
-  if (is_castling) next.MoveCastlingRook(move);
-  if (is_en_passant) {
-    // The captured pawn is beside the capturing one, not on the target square.
-    next.At(*Square::At(move.to.file(), move.from.rank())) = std::nullopt;
+  if (const std::optional<Move> rook = CastlingRookMove(moved, move)) {
+    next.At(rook->to) = next.At(rook->from);
+    next.At(rook->from) = std::nullopt;
   }
   next.UpdateCastlingRights(move, moved);
   next.en_passant_target_ = std::nullopt;
@@ -253,22 +250,20 @@ Position Position::After(const Move& move) const {
     next.en_passant_target_ = move.from.Offset(0, PawnDirection(side_to_move_));
   }
 
-  const bool restarts_clock = is_capture || moved == PieceType::kPawn;
+  const bool restarts_clock = capture || moved == PieceType::kPawn;
   next.halfmove_clock_ = restarts_clock ? 0 : halfmove_clock_ + 1;
   if (side_to_move_ == Color::kBlack) ++next.fullmove_number_;
   next.side_to_move_ = Opponent(side_to_move_);
   return next;
 }
 
-// The rook ends up on the square that the king passed over.
-void Position::MoveCastlingRook(const Move& move) {
-  const bool is_king_side = move.to.file() > move.from.file();
-  const CastlingSide side =
-      is_king_side ? CastlingSide::kKingSide : CastlingSide::kQueenSide;
-  const Square rook_from = *Square::At(RookStartFile(side), move.from.rank());
-  const Square rook_to = *move.from.Offset(is_king_side ? 1 : -1, 0);
-  At(rook_to) = At(rook_from);
-  At(rook_from) = std::nullopt;
+std::optional<Square> Position::CaptureSquare(const Move& move) const {
+  const bool is_pawn = PieceAt(move.from)->type == PieceType::kPawn;
+  if (is_pawn && move.to == en_passant_target_) {
+    return Square::At(move.to.file(), move.from.rank());
+  }
+  if (PieceAt(move.to)) return move.to;
+  return std::nullopt;
 }
 
 void Position::UpdateCastlingRights(const Move& move, PieceType moved) {

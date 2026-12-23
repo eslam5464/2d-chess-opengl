@@ -66,7 +66,12 @@ bool Game::Play(const Move& move) {
   const std::vector<Move> legal = LegalMoves(position());
   if (std::find(legal.begin(), legal.end(), move) == legal.end()) return false;
 
-  history_.push_back({move, Notation(position(), move)});
+  std::optional<Piece> captured;
+  if (const std::optional<Square> square = position().CaptureSquare(move)) {
+    captured = position().PieceAt(*square);
+  }
+  history_.push_back({move, *position().PieceAt(move.from), captured,
+                      Notation(position(), move)});
   positions_.push_back(position().After(move));
   return true;
 }

@@ -154,6 +154,25 @@ TEST_CASE("A game remembers its moves by their names") {
   CHECK(game.history().size() == 1);
 }
 
+TEST_CASE("A game remembers which piece moved and what it captured") {
+  Game game;
+  PlayAll(game, {"e2e4", "d7d5", "e4d5"});
+  const PlayedMove& quiet = game.history()[1];
+  CHECK(quiet.piece == Piece{PieceType::kPawn, Color::kBlack});
+  CHECK_FALSE(quiet.captured.has_value());
+
+  const PlayedMove& capture = game.history()[2];
+  CHECK(capture.piece == Piece{PieceType::kPawn, Color::kWhite});
+  CHECK(capture.captured == Piece{PieceType::kPawn, Color::kBlack});
+}
+
+TEST_CASE("En passant is remembered as capturing a pawn") {
+  Game game;
+  PlayAll(game, {"e2e4", "a7a6", "e4e5", "d7d5", "e5d6"});
+  CHECK(game.history().back().captured ==
+        Piece{PieceType::kPawn, Color::kBlack});
+}
+
 TEST_CASE("Captures are written with an x") {
   CHECK(NotationOf(Game(), {"e2e4", "d7d5", "e4d5", "d8d5"}) ==
         "e4 d5 exd5 Qxd5");

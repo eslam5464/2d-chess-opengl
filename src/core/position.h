@@ -35,6 +35,10 @@ class Position {
   // rules are checked here.
   Position After(const Move& move) const;
 
+  // Returns where the piece stands that a legal move captures, or nothing if it
+  // captures none. Only en passant captures beside the target square.
+  std::optional<Square> CaptureSquare(const Move& move) const;
+
   // Returns the piece on a square, or nothing if the square is empty.
   std::optional<Piece> PieceAt(Square square) const {
     return board_[static_cast<size_t>(square.index())];
@@ -58,7 +62,6 @@ class Position {
  private:
   Position() = default;
 
-  void MoveCastlingRook(const Move& move);
   void UpdateCastlingRights(const Move& move, PieceType moved);
 
   std::optional<Piece>& At(Square square) {

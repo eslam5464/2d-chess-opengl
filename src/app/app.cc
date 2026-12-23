@@ -81,15 +81,16 @@ void App::Run() {
     frame_rate_.AddFrame(is_moving);
     frame_limiter_.Wait(settings_.fps_limit);
 
-    // Sleeping while input is waiting would leave clicks without an answer.
-    const bool is_quiet = !is_moving && !gui_->HasWaitingInput();
-    quiet_frames = is_quiet ? quiet_frames + 1 : 0;
+    quiet_frames = is_moving ? 0 : quiet_frames + 1;
     if (quiet_frames < kFramesBeforeSleep) {
       window_->PollEvents();
     } else {
       window_->WaitForEvents();
       quiet_frames = 0;
     }
+    // Start counting again for input that arrived just now. Otherwise a quick
+    // click could be handled in the last frame, and its result never drawn.
+    if (gui_->HasWaitingInput()) quiet_frames = 0;
   }
 }
 

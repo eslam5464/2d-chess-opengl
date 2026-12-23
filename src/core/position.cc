@@ -126,6 +126,13 @@ std::optional<Color> ParseColor(std::string_view text) {
   return std::nullopt;
 }
 
+std::optional<CastlingLetter> FindCastlingLetter(char letter) {
+  for (const CastlingLetter& entry : kCastlingLetters) {
+    if (entry.letter == letter) return entry;
+  }
+  return std::nullopt;
+}
+
 std::optional<CastlingRights> ParseCastling(std::string_view text,
                                             const Board& board) {
   CastlingRights rights;
@@ -133,10 +140,8 @@ std::optional<CastlingRights> ParseCastling(std::string_view text,
   if (text.empty()) return std::nullopt;
 
   for (const char c : text) {
-    const auto* found =
-        std::find_if(kCastlingLetters.begin(), kCastlingLetters.end(),
-                     [c](const CastlingLetter& l) { return l.letter == c; });
-    if (found == kCastlingLetters.end()) return std::nullopt;
+    const std::optional<CastlingLetter> found = FindCastlingLetter(c);
+    if (!found) return std::nullopt;
 
     const int rank = HomeRank(found->color);
     if (!HasPiece(board, Square::At(kKingStartFile, rank),

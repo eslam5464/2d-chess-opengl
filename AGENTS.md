@@ -88,6 +88,14 @@ never from our own code.
   reply, `eli5` for explanations, `tdd` for features and fixes. Code, commits
   and documentation stay in normal English.
 
+## Branches and commits
+
+- Name branches `type/short-description` in lowercase with hyphens, such as
+  `feature/chess-rules` or `fix/knight-moves`. Types: `feature`, `fix`, `docs`,
+  `refactor`, `test`, `chore`. Do not use an AI tool's name as the type.
+- Start commit messages with a verb, such as "Add castling". Say why in the
+  body when it is not obvious.
+
 ## Limits
 
 - **Always:** run the tests, and update `docs/` in the same change as the code.

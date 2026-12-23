@@ -45,6 +45,9 @@ class Game {
 
   const Position& position() const { return positions_.back(); }
 
+  // Returns every position so far, oldest first. The last is the current one.
+  const std::vector<Position>& positions() const { return positions_; }
+
   // Returns every move so far, oldest first.
   const std::vector<PlayedMove>& history() const { return history_; }
 

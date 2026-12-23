@@ -1,0 +1,57 @@
+#ifndef CHESS2D_CORE_GAME_H_
+#define CHESS2D_CORE_GAME_H_
+
+#include <optional>
+#include <vector>
+
+#include "core/move.h"
+#include "core/position.h"
+
+namespace chess2d {
+
+enum class Outcome {
+  kOngoing,
+  kCheckmate,
+  kStalemate,
+  kFiftyMoveRule,
+  kThreefoldRepetition,
+  kInsufficientMaterial,
+};
+
+// One game of chess from its first position to its end. It accepts only legal
+// moves, so a Game can never hold an impossible position.
+//
+//   Game game;
+//   game.Play({*Square::FromName("e2"), *Square::FromName("e4"), {}});
+//   if (game.GetOutcome() == Outcome::kCheckmate) { ... }
+class Game {
+ public:
+  // Starts from the normal setup, or from any other position.
+  explicit Game(const Position& start = Position::Start());
+
+  const Position& position() const { return positions_.back(); }
+
+  // Plays a move for the side to move. Returns false and changes nothing if the
+  // move is illegal or the game is over.
+  bool Play(const Move& move);
+
+  // Takes back the last move. Returns false if there is none.
+  bool Undo();
+
+  // Reports whether the game is over, and why. Draws by repetition and by the
+  // fifty-move rule count immediately, without a player claiming them.
+  Outcome GetOutcome() const;
+
+  // Returns the side that gave checkmate, or nothing if nobody has won.
+  std::optional<Color> Winner() const;
+
+ private:
+  bool IsThreefoldRepetition() const;
+
+  // Every position so far, oldest first. Never empty.
+  std::vector<Position> positions_;
+};
+
+}  // namespace chess2d
+
+#endif  // CHESS2D_CORE_GAME_H_

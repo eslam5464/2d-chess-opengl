@@ -4,7 +4,8 @@ A desktop chess game in C++20 and OpenGL 3.3 for Linux and Windows. It is a
 rebuild of a 2019 college project and a learning project, so clear code and
 clear reasons matter as much as working features.
 
-**Status:** the build works and opens an empty window. The rules come next.
+**Status:** the chess rules are complete and tested. The window is still empty;
+drawing the board comes next.
 
 ## Commands
 
@@ -93,6 +94,10 @@ never from our own code.
 - Name branches `type/short-description` in lowercase with hyphens, such as
   `feature/chess-rules` or `fix/knight-moves`. Types: `feature`, `fix`, `docs`,
   `refactor`, `test`, `chore`. Do not use an AI tool's name as the type.
+- Open one pull request per phase of work, on its own branch. Name the branch
+  after what it adds, never after the phase.
+- If it builds on a pull request that is not merged yet, use that branch as the
+  base.
 - Start commit messages with a verb, such as "Add castling". Say why in the
   body when it is not obvious.
 

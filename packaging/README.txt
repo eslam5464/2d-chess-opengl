@@ -13,4 +13,5 @@ Click a piece and then a square, or drag it there. "New game" lets you choose
 the opponent, your colour and the level.
 
 Source code and help: https://github.com/eslam5464/2d-chess-opengl
+The game is free under the MIT licence; see LICENSE.txt.
 The licenses folder belongs to the libraries that the game uses.

@@ -115,10 +115,10 @@ is thinking, **Undo** stops it and takes back only the player's move.
 | Microsoft: everyday actions do not belong in settings, and a page should have only four or five | Undo and similar buttons stay with the game; four settings on one page |
 | [Material Design](https://m1.material.io/patterns/settings.html): explain a setting in one line below its name | A short grey hint under each one |
 
+Settings last until the game closes. [Ideas](ideas.md) lists what could come
+later.
+
 ## Window size
 
 The smallest window is 800 by 600, multiplied by the display scaling, but never
 larger than the screen.
-
-Settings last until the game closes. [Ideas](ideas.md) lists what could come
-later.

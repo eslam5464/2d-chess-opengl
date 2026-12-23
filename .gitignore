@@ -15,9 +15,7 @@ CMakeUserPresets.json
 .DS_Store
 Thumbs.db
 
-# Local AI agent tooling. AGENTS.md, CLAUDE.md and the shared Claude Code
-# settings are committed on purpose.
+# Local AI agent tooling. AGENTS.md and CLAUDE.md are committed on purpose.
 /.agents/
-/.claude/*
-!/.claude/settings.json
+/.claude/
 /skills-lock.json

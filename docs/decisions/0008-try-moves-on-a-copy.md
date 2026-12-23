@@ -31,5 +31,6 @@ cheap, and the original can never be left half changed.
 - `Game` keeps a list of positions, so undo only removes the last one.
 - It is slower than a serious chess engine. A release build counts about four
   million positions per second on the development laptop, which should be plenty
-  for a casual opponent.
+  for a casual opponent. Storing a piece in two bytes instead of eight later made
+  this about twice as fast.
 - If the computer player turns out too slow, only `src/core/` has to change.

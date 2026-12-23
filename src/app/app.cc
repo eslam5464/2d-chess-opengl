@@ -58,7 +58,9 @@ App::App(std::unique_ptr<Window> window, std::unique_ptr<BoardView> board_view,
          std::unique_ptr<Gui> gui)
     : window_(std::move(window)),
       board_view_(std::move(board_view)),
-      gui_(std::move(gui)) {}
+      gui_(std::move(gui)),
+      // The main loop sleeps while the computer thinks.
+      computer_(Window::WakeUp) {}
 
 void App::Run() {
   int quiet_frames = 0;
@@ -89,6 +91,7 @@ void App::DrawFrame() {
   HandleMouse(BoardLayout(areas.board_pixels, bottom_));
   HandlePromotion(areas.board_center);
   HandlePanel(areas);
+  LetComputerPlay();
 
   const BoardLayout layout(areas.board_pixels, bottom_);
   const Highlights highlights = CurrentHighlights();
@@ -111,7 +114,7 @@ void App::DrawFrame() {
 }
 
 void App::HandleMouse(const BoardLayout& layout) {
-  if (game_.GetOutcome() != Outcome::kOngoing) return;
+  if (game_.GetOutcome() != Outcome::kOngoing || IsComputersTurn()) return;
 
   const std::optional<Point> pixel = MousePixel();
   const std::optional<Square> square =
@@ -138,8 +141,12 @@ void App::HandlePromotion(Point board_center) {
 
 void App::HandlePanel(const Areas& areas) {
   const FpsLimit previous_limit = settings_.fps_limit;
-  const PanelAction action = side_panel_.Draw(game_, frame_rate_, settings_,
-                                              areas.panel_corner, areas.panel);
+  const PanelAction action =
+      side_panel_.Draw({.game = game_,
+                        .setup = setup_,
+                        .frame_rate = frame_rate_,
+                        .can_undo = CanUndo()},
+                       settings_, areas.panel_corner, areas.panel);
   if (settings_.fps_limit != previous_limit) {
     window_->SetVsync(settings_.fps_limit != FpsLimit::kUnlimited);
   }
@@ -148,9 +155,7 @@ void App::HandlePanel(const Areas& areas) {
     case PanelAction::kNone:
       return;
     case PanelAction::kNewGame:
-      game_ = Game();
-      player_.Reset();
-      slide_.Start({});
+      StartGame(side_panel_.next_setup());
       return;
     case PanelAction::kUndo:
       Undo();
@@ -158,6 +163,32 @@ void App::HandlePanel(const Areas& areas) {
     case PanelAction::kFlipBoard:
       bottom_ = Opponent(bottom_);
       return;
+  }
+}
+
+void App::StartGame(const GameSetup& setup) {
+  computer_.Stop();
+  player_.Reset();
+  slide_.Start({});
+  game_ = Game();
+  setup_ = setup;
+  // Everyone sees the board from their own side.
+  bottom_ = setup_.computer == Color::kWhite ? Color::kBlack : Color::kWhite;
+}
+
+bool App::IsComputersTurn() const {
+  return setup_.computer == game_.position().side_to_move() &&
+         game_.GetOutcome() == Outcome::kOngoing;
+}
+
+void App::LetComputerPlay() {
+  // Let the player's own piece arrive first, so the eye can follow both moves.
+  if (!IsComputersTurn() || slide_.is_running()) return;
+
+  if (!computer_.is_thinking()) {
+    computer_.StartThinking(game_, setup_.level);
+  } else if (const std::optional<Move> move = computer_.TakeMove()) {
+    Play(*move, Arrival::kSlides);
   }
 }
 
@@ -176,21 +207,32 @@ void App::Play(const Move& move, Arrival arrival) {
   slide_.Start(std::move(sliding));
 }
 
+bool App::CanUndo() const {
+  // The computer's first move is not the player's to take back.
+  const std::size_t first = setup_.computer == Color::kWhite ? 1 : 0;
+  return game_.history().size() > first;
+}
+
 void App::Undo() {
-  if (game_.history().empty()) return;
-
-  const PlayedMove undone = game_.history().back();
-  game_.Undo();
+  if (!CanUndo()) return;
+  computer_.Stop();
   player_.Reset();
-  slide_.Start({});
-  if (!settings_.slide_pieces) return;
 
-  std::vector<Move> sliding = {Reversed(undone.move)};
-  if (const std::optional<Move> rook =
-          CastlingRookMove(undone.piece.type, undone.move)) {
-    sliding.push_back(Reversed(*rook));
-  }
-  slide_.Start(std::move(sliding));
+  std::vector<Move> sliding;
+  // Against the computer, also take back its answer, so that the player can try
+  // something else.
+  do {
+    const PlayedMove undone = game_.history().back();
+    game_.Undo();
+    sliding.push_back(Reversed(undone.move));
+    if (const std::optional<Move> rook =
+            CastlingRookMove(undone.piece.type, undone.move)) {
+      sliding.push_back(Reversed(*rook));
+    }
+  } while (setup_.computer == game_.position().side_to_move());
+
+  slide_.Start(settings_.slide_pieces ? std::move(sliding)
+                                      : std::vector<Move>());
 }
 
 bool App::IsDragging() const {

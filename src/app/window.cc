@@ -110,6 +110,8 @@ void Window::PollEvents() { glfwPollEvents(); }
 
 void Window::WaitForEvents() { glfwWaitEvents(); }
 
+void Window::WakeUp() { glfwPostEmptyEvent(); }
+
 Size Window::FramebufferSize() const {
   Size size;
   glfwGetFramebufferSize(handle_, &size.width, &size.height);

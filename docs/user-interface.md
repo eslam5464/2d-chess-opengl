@@ -93,6 +93,17 @@ The game draws only when something changes. While a piece is dragged or slides,
 **Show FPS** displays the measured speed at the bottom of the panel. Between moves
 it is 0, so the speed of the last move is shown too.
 
+## Starting a game
+
+The game opens against the computer, with the player as White on level Medium, so
+one can start at once. **New game** asks who plays, on which side and how well.
+Nothing is lost before **Start game** is pressed. The board turns so that the
+player's own pieces are at the bottom.
+
+**Undo** against the computer takes back the computer's answer too. Otherwise it
+would be the computer's turn, and it would simply move again. While the computer
+is thinking, **Undo** stops it and takes back only the player's move.
+
 ## The settings
 
 **Settings** replaces the lower part of the side panel until the player presses

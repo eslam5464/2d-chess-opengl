@@ -7,6 +7,7 @@ page is added together with the feature it describes.
 |---|---|
 | [Architecture](architecture.md) | How the code is organized and which rules must stay true |
 | [Chess rules](chess-rules.md) | How legal moves are found, how a game ends, and how we know it is right |
+| [Computer player](computer-player.md) | How the computer chooses a move, and thinks without freezing the window |
 | [User interface](user-interface.md) | What the player sees, and why it looks that way |
 | [Rendering](rendering.md) | How a position becomes triangles, and triangles a picture |
 | [Building the game](building.md) | How to make a Linux or Windows executable |
@@ -36,3 +37,4 @@ why, and what follows from it.
 | [0014](decisions/0014-draw-a-few-frames-per-event.md) | Draw a few frames for each event (replaced by 0016) |
 | [0015](decisions/0015-move-list-without-notation.md) | Show moves without chess notation |
 | [0016](decisions/0016-draw-until-nothing-moves.md) | Draw until nothing moves |
+| [0017](decisions/0017-no-common-player-interface.md) | Do not give human and computer players a common interface |

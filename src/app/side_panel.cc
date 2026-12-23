@@ -3,11 +3,11 @@
 #include <imgui.h>
 
 #include <algorithm>
-#include <iterator>
 #include <string>
 #include <vector>
 
 #include "app/piece_picture.h"
+#include "app/settings_view.h"
 #include "core/castling.h"
 #include "core/material.h"
 #include "core/move_generation.h"
@@ -20,7 +20,6 @@ constexpr float kStatusTextScale = 1.3F;
 // Enough for the longest message.
 constexpr float kStatusLines = 2;
 
-constexpr int kButtonsPerRow = 3;
 // How far apart captured pieces are, compared to their size.
 constexpr float kCaptureSpacing = 0.8F;
 // Measured in lines of text.
@@ -69,56 +68,26 @@ void DrawStatus(const Game& game) {
   ImGui::PopFont();
 }
 
-// Draws one of the buttons that share a row, and stays on that row.
-bool RowButton(const char* label) {
-  const float gap = ImGui::GetStyle().ItemSpacing.x;
-  const float width =
-      (ImGui::GetWindowSize().x - 2 * ImGui::GetStyle().WindowPadding.x -
-       (kButtonsPerRow - 1) * gap) /
-      kButtonsPerRow;
-  const bool pressed = ImGui::Button(label, {width, 0});
-  ImGui::SameLine();
-  return pressed;
+// Draws a button that takes half of the panel.
+bool HalfButton(const char* label) {
+  const ImGuiStyle& style = ImGui::GetStyle();
+  const float width = (ImGui::GetWindowWidth() - 2 * style.WindowPadding.x -
+                       style.ItemSpacing.x) /
+                      2;
+  return ImGui::Button(label, {width, 0});
 }
 
-PanelAction DrawButtons(bool can_undo) {
-  PanelAction action = PanelAction::kNone;
-  if (RowButton("New game")) action = PanelAction::kNewGame;
-  ImGui::BeginDisabled(!can_undo);
-  if (RowButton("Undo")) action = PanelAction::kUndo;
-  ImGui::EndDisabled();
-  if (RowButton("Flip")) action = PanelAction::kFlipBoard;
-  ImGui::NewLine();
-  return action;
-}
-
+// Draws the speed on the last line of the panel.
 void DrawFrameRate(const FrameRate& frame_rate) {
-  ImGui::SameLine();
+  ImGui::SetCursorPosY(ImGui::GetWindowHeight() -
+                       ImGui::GetStyle().WindowPadding.y -
+                       ImGui::GetTextLineHeight());
   if (frame_rate.is_moving()) {
-    ImGui::Text("%d", frame_rate.fps());
+    ImGui::TextDisabled("FPS %d", frame_rate.fps());
   } else {
     // Nothing is drawn between moves, so the last speed is the useful one.
-    ImGui::Text("0 (last move %d)", frame_rate.fps());
+    ImGui::TextDisabled("FPS 0 (last move %d)", frame_rate.fps());
   }
-}
-
-void DrawSettings(const FrameRate& frame_rate, Settings& settings) {
-  ImGui::Checkbox("Show square names", &settings.show_square_names);
-
-  // In the order of FpsLimit.
-  constexpr const char* limits[] = {"Match screen", "Unlimited", "60", "30"};
-  int chosen = static_cast<int>(settings.fps_limit);
-  ImGui::AlignTextToFramePadding();
-  ImGui::TextUnformatted("FPS limit");
-  ImGui::SameLine();
-  ImGui::SetNextItemWidth(-1);
-  if (ImGui::Combo("##FPS limit", &chosen, limits,
-                   static_cast<int>(std::size(limits)))) {
-    settings.fps_limit = static_cast<FpsLimit>(chosen);
-  }
-
-  ImGui::Checkbox("Show FPS", &settings.show_fps);
-  if (settings.show_fps) DrawFrameRate(frame_rate);
 }
 
 // Returns the pieces that this side has lost, the least valuable first.
@@ -241,18 +210,40 @@ PanelAction SidePanel::Draw(const Game& game, const FrameRate& frame_rate,
                ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove);
 
   DrawStatus(game);
-  const PanelAction action = DrawButtons(!game.history().empty());
-  DrawSettings(frame_rate, settings);
-  DrawCaptures(game, Color::kWhite);
-  DrawCaptures(game, Color::kBlack);
-  DrawMoves(game);
+  PanelAction action = PanelAction::kNone;
+  if (view_ == View::kSettings) {
+    if (DrawSettingsView(settings)) view_ = View::kGame;
+  } else {
+    action = DrawGameView(game, settings);
+  }
+  if (settings.show_fps) DrawFrameRate(frame_rate);
   ImGui::End();
   return action;
 }
 
-void SidePanel::DrawMoves(const Game& game) {
+PanelAction SidePanel::DrawGameView(const Game& game,
+                                    const Settings& settings) {
+  PanelAction action = PanelAction::kNone;
+  if (HalfButton("New game")) action = PanelAction::kNewGame;
+  ImGui::SameLine();
+  ImGui::BeginDisabled(game.history().empty());
+  if (HalfButton("Undo")) action = PanelAction::kUndo;
+  ImGui::EndDisabled();
+  if (HalfButton("Flip board")) action = PanelAction::kFlipBoard;
+  ImGui::SameLine();
+  if (HalfButton("Settings")) view_ = View::kSettings;
+
+  DrawCaptures(game, Color::kWhite);
+  DrawCaptures(game, Color::kBlack);
+  // Leave room for the frame rate below the list.
+  DrawMoves(game,
+            settings.show_fps ? ImGui::GetTextLineHeightWithSpacing() : 0);
+  return action;
+}
+
+void SidePanel::DrawMoves(const Game& game, float room_below) {
   // BeginTable() returns false when there is no room to draw anything.
-  if (!ImGui::BeginTable("Moves", 3, kMoveTable)) return;
+  if (!ImGui::BeginTable("Moves", 3, kMoveTable, {0, -room_below})) return;
   ImGui::TableSetupColumn("Number", ImGuiTableColumnFlags_WidthStretch, 0.3F);
   ImGui::TableSetupColumn("White", ImGuiTableColumnFlags_WidthStretch, 1.0F);
   ImGui::TableSetupColumn("Black", ImGuiTableColumnFlags_WidthStretch, 1.0F);

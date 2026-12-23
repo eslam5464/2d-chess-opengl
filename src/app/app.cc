@@ -163,6 +163,9 @@ void App::HandlePanel(const Areas& areas) {
 
 void App::Play(const Move& move, Arrival arrival) {
   if (!game_.Play(move)) return;
+  // The board has changed, so an older slide would move the wrong piece.
+  slide_.Start({});
+  if (!settings_.slide_pieces) return;
 
   std::vector<Move> sliding;
   if (arrival == Arrival::kSlides) sliding.push_back(move);
@@ -179,6 +182,9 @@ void App::Undo() {
   const PlayedMove undone = game_.history().back();
   game_.Undo();
   player_.Reset();
+  slide_.Start({});
+  if (!settings_.slide_pieces) return;
+
   std::vector<Move> sliding = {Reversed(undone.move)};
   if (const std::optional<Move> rook =
           CastlingRookMove(undone.piece.type, undone.move)) {

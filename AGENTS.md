@@ -4,8 +4,8 @@ A desktop chess game in C++20 and OpenGL 3.3 for Linux and Windows. It is a
 rebuild of a 2019 college project and a learning project, so clear code and
 clear reasons matter as much as working features.
 
-**Status:** the chess rules are complete and the window shows the board. Moving
-pieces with the mouse comes next.
+**Status:** two people can play a complete game with the mouse. A computer
+opponent comes next.
 
 ## Commands
 
@@ -100,9 +100,6 @@ never from our own code.
   base.
 - Start commit messages with a verb, such as "Add castling". Say why in the
   body when it is not obvious.
-- AI agents end every commit message with a `Co-Authored-By:` line naming
-  themselves, such as `Co-Authored-By: Claude <noreply@anthropic.com>`. Claude
-  Code reads its line from `.claude/settings.json`.
 
 ## Limits
 

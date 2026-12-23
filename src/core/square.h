@@ -30,6 +30,9 @@ class Square {
   constexpr int file() const { return index_ % kBoardSize; }
   constexpr int rank() const { return index_ / kBoardSize; }
 
+  // Reports whether the square is a dark one, as a1 is.
+  constexpr bool is_dark() const { return (file() + rank()) % 2 == 0; }
+
   // Position in an array of 64 squares: a1 = 0, b1 = 1, h8 = 63.
   constexpr int index() const { return index_; }
 

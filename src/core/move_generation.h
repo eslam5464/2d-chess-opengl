@@ -13,6 +13,10 @@ namespace chess2d {
 // use IsInCheck() to tell them apart.
 std::vector<Move> LegalMoves(const Position& position);
 
+// Returns the legal moves of the piece on `from`. Empty if it cannot move, or
+// if no piece of the side to move is there.
+std::vector<Move> LegalMovesFrom(const Position& position, Square from);
+
 // Reports whether the given side's king is under attack.
 bool IsInCheck(const Position& position, Color color);
 

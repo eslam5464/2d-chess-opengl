@@ -13,6 +13,30 @@ FetchContent_Declare(glfw
     SHA256=5234f4f29473e9a06bc7847d8371858dd135d38466eeeaa652fdc9f8f9ff0c20)
 FetchContent_MakeAvailable(glfw)
 
+# Buttons and text for the side panel. Dear ImGui has no CMake file of its own,
+# so we list the parts we use.
+FetchContent_Declare(imgui
+  URL https://github.com/ocornut/imgui/archive/refs/tags/v1.93.1.tar.gz
+  URL_HASH
+    SHA256=ab054563b427b32d3096a1bd975813d355aaabecfeb537f13cfda9d1dedfe2af)
+FetchContent_MakeAvailable(imgui)
+add_library(imgui STATIC
+  "${imgui_SOURCE_DIR}/imgui.cpp"
+  "${imgui_SOURCE_DIR}/imgui_draw.cpp"
+  "${imgui_SOURCE_DIR}/imgui_tables.cpp"
+  "${imgui_SOURCE_DIR}/imgui_widgets.cpp"
+  "${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp"
+  "${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp")
+target_include_directories(imgui SYSTEM PUBLIC
+  "${imgui_SOURCE_DIR}" "${imgui_SOURCE_DIR}/backends")
+target_compile_features(imgui PUBLIC cxx_std_20)
+target_compile_definitions(imgui PUBLIC
+  IMGUI_DISABLE_DEMO_WINDOWS IMGUI_DISABLE_DEBUG_TOOLS)
+target_link_libraries(imgui PUBLIC glfw ${CMAKE_DL_LIBS})
+if(WIN32)
+  target_link_libraries(imgui PUBLIC imm32)
+endif()
+
 if(BUILD_TESTING)
   FetchContent_Declare(catch2
     URL https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz

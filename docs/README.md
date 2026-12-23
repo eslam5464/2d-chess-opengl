@@ -30,3 +30,5 @@ why, and what follows from it.
 | [0010](decisions/0010-test-with-catch2.md) | Test with Catch2 |
 | [0011](decisions/0011-keep-the-2019-shapes.md) | Keep the 2019 piece shapes, stored as data |
 | [0012](decisions/0012-rebuild-the-picture-every-time.md) | Rebuild the whole picture every time |
+| [0013](decisions/0013-dear-imgui-for-the-side-panel.md) | Use Dear ImGui for the side panel |
+| [0014](decisions/0014-draw-a-few-frames-per-event.md) | Draw a few frames for each event |

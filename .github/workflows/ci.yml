@@ -4,6 +4,8 @@ on:
   push:
     branches: [master]
   pull_request:
+  # Lets the release workflow run exactly these checks.
+  workflow_call:
 
 permissions:
   contents: read
@@ -28,8 +30,9 @@ jobs:
         include:
           # Finds memory errors and undefined behaviour.
           - { os: ubuntu-22.04, compiler: g++-12, preset: linux-debug }
-          # The same setup as the published download.
-          - { os: ubuntu-22.04, compiler: g++-12, preset: linux-release }
+          # Makes the published download. The old system matters: a program runs
+          # on systems as new as the one that built it, or newer.
+          - { os: ubuntu-22.04, compiler: g++-12, preset: linux-release, package: true }
           # Warns early about problems with newer compilers.
           - { os: ubuntu-26.04, compiler: g++-15, preset: linux-release }
     env:
@@ -46,6 +49,17 @@ jobs:
         run: cmake --build --preset ${{ matrix.preset }}
       - name: Test
         run: ctest --preset ${{ matrix.preset }}
+      - name: Package
+        if: matrix.package
+        working-directory: build/${{ matrix.preset }}
+        run: cpack
+      - name: Keep the package
+        if: matrix.package
+        uses: actions/upload-artifact@v7
+        with:
+          name: package-linux
+          path: build/${{ matrix.preset }}/chess2d-*.tar.gz
+          if-no-files-found: error
 
   windows:
     name: Windows (Visual Studio)
@@ -53,8 +67,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # vcvars64.bat puts the Visual Studio compiler on the path. The setting
-      # only lasts for one step, so configure, build and test share this one.
-      - name: Configure, build and test
+      # only lasts for one step, so everything that needs the compiler is here.
+      - name: Configure, build, test and package
         shell: cmd
         run: |
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VS_PATH=%%i"
@@ -62,6 +76,13 @@ jobs:
           cmake --preset windows-release -DCHESS2D_WARNINGS_AS_ERRORS=ON || exit /b 1
           cmake --build --preset windows-release || exit /b 1
           ctest --preset windows-release || exit /b 1
+          cd build\windows-release && cpack || exit /b 1
+      - name: Keep the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: package-windows
+          path: build/windows-release/chess2d-*.zip
+          if-no-files-found: error
 
   lint:
     name: Format and lint

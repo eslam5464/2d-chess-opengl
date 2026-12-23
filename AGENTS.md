@@ -100,9 +100,6 @@ never from our own code.
   base.
 - Start commit messages with a verb, such as "Add castling". Say why in the
   body when it is not obvious.
-- AI agents end every commit message with a `Co-Authored-By:` line naming
-  themselves, such as `Co-Authored-By: Claude <noreply@anthropic.com>`. Claude
-  Code reads its line from `.claude/settings.json`.
 
 ## Limits
 

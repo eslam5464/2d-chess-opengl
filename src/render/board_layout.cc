@@ -4,20 +4,13 @@
 #include <cmath>
 
 namespace chess2d {
-namespace {
-
-// Empty space around the board, measured in squares.
-constexpr float kMargin = 0.25F;
-
-}  // namespace
-
 BoardLayout::BoardLayout(Size framebuffer, Color bottom) : bottom_(bottom) {
   const auto width = static_cast<float>(framebuffer.width);
   const auto height = static_cast<float>(framebuffer.height);
 
   // Whole pixels keep the edges between squares sharp.
   square_size_ =
-      std::floor(std::min(width, height) / (kBoardSize + 2 * kMargin));
+      std::floor(std::min(width, height) / (kBoardSize + 2 * kBoardMargin));
   const float board_size = square_size_ * kBoardSize;
   origin_ = {std::floor((width - board_size) / 2),
              std::floor((height - board_size) / 2)};

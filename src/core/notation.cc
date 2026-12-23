@@ -1,7 +1,6 @@
 #include "core/notation.h"
 
-#include <cstdlib>
-
+#include "core/castling.h"
 #include "core/move_generation.h"
 
 namespace chess2d {
@@ -56,16 +55,13 @@ std::string CheckMark(const Position& after) {
 std::string Notation(const Position& before, const Move& move) {
   const PieceType type = before.PieceAt(move.from)->type;
   const std::string check_mark = CheckMark(before.After(move));
-  const int files_moved = move.to.file() - move.from.file();
-  if (type == PieceType::kKing && std::abs(files_moved) == 2) {
-    return (files_moved > 0 ? "O-O" : "O-O-O") + check_mark;
+  if (CastlingRookMove(type, move)) {
+    const bool is_king_side = move.to.file() > move.from.file();
+    return (is_king_side ? "O-O" : "O-O-O") + check_mark;
   }
 
   const bool is_pawn = type == PieceType::kPawn;
-  // A pawn changes file only to capture. This includes en passant, where the
-  // target square is empty.
-  const bool is_capture =
-      is_pawn ? files_moved != 0 : before.PieceAt(move.to).has_value();
+  const bool is_capture = before.CaptureSquare(move).has_value();
 
   std::string text = PieceLetter(type);
   if (!is_pawn) {

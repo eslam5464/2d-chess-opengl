@@ -6,6 +6,8 @@
 #include <GLFW/glfw3.h>
 // clang-format on
 
+#include <algorithm>
+
 #include "app/error_message.h"
 
 namespace chess2d {
@@ -21,6 +23,24 @@ std::string LastGlfwError() {
 // Measure each pixel at four places and mix the results, which smooths slanted
 // edges. This is called multisampling.
 constexpr int kSamplesPerPixel = 4;
+
+// Returns the largest content size that still leaves the title bar and the
+// taskbar visible, or `size` if that is smaller.
+Size FitToScreen(GLFWwindow* window, Size size) {
+  GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+  if (monitor == nullptr) return size;
+
+  Size screen;
+  glfwGetMonitorWorkarea(monitor, nullptr, nullptr, &screen.width,
+                         &screen.height);
+  int left = 0;
+  int top = 0;
+  int right = 0;
+  int bottom = 0;
+  glfwGetWindowFrameSize(window, &left, &top, &right, &bottom);
+  return {std::min(size.width, screen.width - left - right),
+          std::min(size.height, screen.height - top - bottom)};
+}
 
 GLFWwindow* CreateOpenGl33Window(const std::string& title, Size size) {
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -53,13 +73,15 @@ std::unique_ptr<Window> Window::Open(const std::string& title, Size size) {
 
   // From here on the Window object is responsible for cleaning up.
   std::unique_ptr<Window> window(new Window(handle));
+  // Display scaling can make the window larger than we asked for.
+  const Size fitting = FitToScreen(handle, window->WindowSize());
+  glfwSetWindowSize(handle, fitting.width, fitting.height);
   glfwMakeContextCurrent(handle);
   if (gladLoadGL(glfwGetProcAddress) == 0) {
     ShowErrorMessage("Could not load the OpenGL functions.");
     return nullptr;
   }
-  // Wait for the screen's refresh when swapping, which prevents tearing.
-  glfwSwapInterval(1);
+  window->SetVsync(true);
   return window;
 }
 
@@ -71,8 +93,9 @@ Window::~Window() {
 }
 
 void Window::SetMinimumSize(Size size) {
-  glfwSetWindowSizeLimits(handle_, size.width, size.height, GLFW_DONT_CARE,
-                          GLFW_DONT_CARE);
+  const Size fitting = FitToScreen(handle_, size);
+  glfwSetWindowSizeLimits(handle_, fitting.width, fitting.height,
+                          GLFW_DONT_CARE, GLFW_DONT_CARE);
 }
 
 bool Window::ShouldClose() const {
@@ -80,6 +103,10 @@ bool Window::ShouldClose() const {
 }
 
 void Window::SwapBuffers() { glfwSwapBuffers(handle_); }
+
+void Window::SetVsync(bool enabled) { glfwSwapInterval(enabled ? 1 : 0); }
+
+void Window::PollEvents() { glfwPollEvents(); }
 
 void Window::WaitForEvents() { glfwWaitEvents(); }
 

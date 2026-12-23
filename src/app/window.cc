@@ -18,10 +18,15 @@ std::string LastGlfwError() {
   return description != nullptr ? description : "unknown reason";
 }
 
+// Measure each pixel at four places and mix the results, which smooths slanted
+// edges. This is called multisampling.
+constexpr int kSamplesPerPixel = 4;
+
 GLFWwindow* CreateOpenGl33Window(const std::string& title, Size size) {
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+  glfwWindowHint(GLFW_SAMPLES, kSamplesPerPixel);
   return glfwCreateWindow(size.width, size.height, title.c_str(), nullptr,
                           nullptr);
 }

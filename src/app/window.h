@@ -4,14 +4,11 @@
 #include <memory>
 #include <string>
 
+#include "render/geometry.h"
+
 struct GLFWwindow;
 
 namespace chess2d {
-
-struct Size {
-  int width = 0;
-  int height = 0;
-};
 
 // Owns the game window and its OpenGL 3.3 context. Destroying the object
 // closes the window. Only one may exist at a time, and only the main thread may

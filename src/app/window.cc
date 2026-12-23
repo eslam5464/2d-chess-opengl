@@ -81,8 +81,7 @@ std::unique_ptr<Window> Window::Open(const std::string& title, Size size) {
     ShowErrorMessage("Could not load the OpenGL functions.");
     return nullptr;
   }
-  // Wait for the screen's refresh when swapping, which prevents tearing.
-  glfwSwapInterval(1);
+  window->SetVsync(true);
   return window;
 }
 
@@ -104,6 +103,10 @@ bool Window::ShouldClose() const {
 }
 
 void Window::SwapBuffers() { glfwSwapBuffers(handle_); }
+
+void Window::SetVsync(bool enabled) { glfwSwapInterval(enabled ? 1 : 0); }
+
+void Window::PollEvents() { glfwPollEvents(); }
 
 void Window::WaitForEvents() { glfwWaitEvents(); }
 

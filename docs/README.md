@@ -7,9 +7,11 @@ page is added together with the feature it describes.
 |---|---|
 | [Architecture](architecture.md) | How the code is organized and which rules must stay true |
 | [Chess rules](chess-rules.md) | How legal moves are found, how a game ends, and how we know it is right |
+| [User interface](user-interface.md) | What the player sees, and why it looks that way |
 | [Rendering](rendering.md) | How a position becomes triangles, and triangles a picture |
 | [Building the game](building.md) | How to make a Linux or Windows executable |
 | [Review of the 2019 code](review-of-2019-code.md) | What the original did well, what went wrong, and what the rebuild learns from it |
+| [Ideas](ideas.md) | What could be added later |
 
 ## Decisions
 
@@ -31,4 +33,6 @@ why, and what follows from it.
 | [0011](decisions/0011-keep-the-2019-shapes.md) | Keep the 2019 piece shapes, stored as data |
 | [0012](decisions/0012-rebuild-the-picture-every-time.md) | Rebuild the whole picture every time |
 | [0013](decisions/0013-dear-imgui-for-the-side-panel.md) | Use Dear ImGui for the side panel |
-| [0014](decisions/0014-draw-a-few-frames-per-event.md) | Draw a few frames for each event |
+| [0014](decisions/0014-draw-a-few-frames-per-event.md) | Draw a few frames for each event (replaced by 0016) |
+| [0015](decisions/0015-move-list-without-notation.md) | Show moves without chess notation |
+| [0016](decisions/0016-draw-until-nothing-moves.md) | Draw until nothing moves |

@@ -23,8 +23,8 @@ namespace chess2d {
 class Window {
  public:
   // Opens a window with the given content size, or a smaller one if that does
-  // not fit on the screen. Shows the user a message and
-  // returns nullptr if there is no screen or no OpenGL 3.3 support.
+  // not fit on the screen. Shows the user a message and returns nullptr if
+  // there is no screen or no OpenGL 3.3 support.
   static std::unique_ptr<Window> Open(const std::string& title, Size size);
 
   ~Window();
@@ -40,6 +40,13 @@ class Window {
 
   // Puts everything drawn since the last call on the screen.
   void SwapBuffers();
+
+  // Chooses whether SwapBuffers() waits until the screen is ready for the next
+  // picture. Waiting (VSync) prevents tearing: parts of two pictures at once.
+  void SetVsync(bool enabled);
+
+  // Reads what has happened since the last call, without waiting.
+  void PollEvents();
 
   // Sleeps until something happens, such as a click or a resize. An idle game
   // therefore uses no processor time.

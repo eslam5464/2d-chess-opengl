@@ -23,6 +23,7 @@ flowchart LR
 | `VertexBuffer` | Own memory on the graphics card |
 | `ShaderProgram` | Own the small programs that run on the graphics card |
 | `BuildBoardMesh()` | Decide what a position looks like: squares, marks and pieces |
+| `AddPiece()` | Turn one piece into triangles, for the board and the side panel |
 | `BoardView` | Send that to the graphics card and draw it |
 
 ## What changed since 2019
@@ -32,7 +33,7 @@ the driver, and modern OpenGL removed it.
 
 Now the program prepares all triangles in ordinary memory, copies them to the
 graphics card at once, and draws them with one call. The start position is about
-4,400 triangles.
+5,400 triangles.
 
 ## The two shaders
 
@@ -51,7 +52,7 @@ game starts. If the driver refuses them, the player sees its message.
 ## The pieces
 
 Each piece is a list of rectangles and right-angled triangles, the same shapes as
-in [2019](review-of-2019-code.md). The numbers are fractions of the piece's size,
+in [2019](review-of-2019-code.md). Only the pawn has a new shape. The numbers are fractions of the piece's size,
 so pieces stay sharp at any window size.
 
 **Outlines** make a white piece visible on a light square. The piece is drawn
@@ -70,12 +71,19 @@ at four places and mixes the results, so slanted lines do not look like stairs.
 |---|---|
 | Orange square | The selected piece |
 | Diamond | An empty square it can move to |
-| Four corners | A piece it can capture |
+| Three corners | A piece it can capture. The fourth holds the name of the square |
 | Yellow squares | The last move |
 | Red square | A king in check |
 
 The colour of a mark is mixed with the colour of the square, so light and dark
 squares stay different. The diamonds and corners are triangles too.
+
+## Pieces in the air
+
+A dragged or sliding piece must cover everything else on the board, also the names
+of the squares. Dear ImGui writes those names after `BoardView` has finished. So
+`BoardView` leaves such pieces out, and `BoardOverlay` draws them last. It uses
+the same `AddPiece()`, so the piece does not change its look.
 
 ## The side panel
 

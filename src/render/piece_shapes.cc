@@ -11,17 +11,23 @@ constexpr float kThird = 1.0F / 3.0F;
 constexpr Box kBase = {0.0F, 0.0F, 1.0F, 0.2F};
 constexpr Box kColumn = {kThird, 0.2F, kThird, 0.6F};
 
-constexpr std::array<Box, 4> kPawnBoxes = {{
+// The head has eight sides, so that it looks round. The 2019 pawn had a flat
+// head and was easy to mistake for a rook.
+constexpr std::array<Box, 6> kPawnBoxes = {{
     kBase,
-    kColumn,
-    {0.1F, 0.8F, 0.8F, 0.133F},   // Head
-    {0.4F, 0.933F, 0.2F, 0.067F}  // Knob on top
+    {kThird, 0.2F, kThird, 0.35F},  // Column
+    {0.2F, 0.48F, 0.6F, 0.07F},     // Collar
+    {0.39F, 0.55F, 0.22F, 0.45F},   // Middle of the head
+    {0.26F, 0.68F, 0.13F, 0.19F},   // Head, left
+    {0.61F, 0.68F, 0.13F, 0.19F}    // Head, right
 }};
-constexpr std::array<Corner, 4> kPawnCorners = {{
+constexpr std::array<Corner, 6> kPawnCorners = {{
     {0.66F, 0.2F, 0.231F, 0.125F},    // Foot, right
     {kThird, 0.2F, -0.231F, 0.125F},  // Foot, left
-    {0.66F, 0.8F, 0.115F, -0.25F},    // Below the head, right
-    {kThird, 0.8F, -0.115F, -0.25F}   // Below the head, left
+    {0.61F, 0.68F, 0.13F, -0.13F},    // Head, bottom right
+    {0.39F, 0.68F, -0.13F, -0.13F},   // Head, bottom left
+    {0.61F, 0.87F, 0.13F, 0.13F},     // Head, top right
+    {0.39F, 0.87F, -0.13F, 0.13F}     // Head, top left
 }};
 
 constexpr std::array<Box, 7> kRookBoxes = {{

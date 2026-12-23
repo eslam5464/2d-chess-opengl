@@ -16,3 +16,9 @@ add_executable(render_tests render/board_layout_test.cc)
 target_link_libraries(render_tests PRIVATE
   chess2d_layout Catch2::Catch2WithMain)
 add_test(NAME board_layout COMMAND render_tests)
+
+add_executable(input_tests app/human_player_test.cc)
+target_link_libraries(input_tests PRIVATE
+  chess2d_input Catch2::Catch2WithMain)
+target_include_directories(input_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+add_test(NAME mouse_input COMMAND input_tests)

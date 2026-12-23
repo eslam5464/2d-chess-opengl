@@ -64,12 +64,23 @@ void Gui::Render() {
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-std::optional<Point> Gui::ClickOutsidePanels() const {
-  const ImGuiIO& io = ImGui::GetIO();
-  if (io.WantCaptureMouse || !ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-    return std::nullopt;
-  }
-  return Point{io.MousePos.x, io.MousePos.y};
+std::optional<Point> Gui::MousePosition() const {
+  if (!ImGui::IsMousePosValid()) return std::nullopt;
+  const ImVec2 position = ImGui::GetMousePos();
+  return Point{position.x, position.y};
+}
+
+bool Gui::WasPressedOutsidePanels() const {
+  return !ImGui::GetIO().WantCaptureMouse &&
+         ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+}
+
+bool Gui::WasReleased() const {
+  return ImGui::IsMouseReleased(ImGuiMouseButton_Left);
+}
+
+bool Gui::IsDragging() const {
+  return ImGui::IsMouseDragging(ImGuiMouseButton_Left);
 }
 
 bool Gui::HasWaitingInput() const {

@@ -17,13 +17,18 @@ flowchart TD
 | Layer | State |
 |---|---|
 | `app` | Opens the window and runs the loop |
-| `render`, `ai`, `core` | Planned |
+| `core` | Knows all the [chess rules](chess-rules.md). Not connected to the window yet |
+| `render`, `ai` | Planned |
 
 ## Rules that must stay true
 
 - **`core` and `ai` never use OpenGL or window code.** In the
   [2019 version](review-of-2019-code.md) moves happened while drawing, so the
   rules could not be tested on their own.
+- **`LegalMoves()` is the only place that knows how pieces move.** Highlighting,
+  clicking and the computer player all ask it, so they cannot disagree.
+- **Only `Game` changes a game.** It refuses illegal moves, so it can never hold
+  an impossible position.
 - **An object that acquires a resource releases it.** See below.
 
 ## Resources clean up after themselves

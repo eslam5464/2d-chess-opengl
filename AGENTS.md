@@ -4,7 +4,8 @@ A desktop chess game in C++20 and OpenGL 3.3 for Linux and Windows. It is a
 rebuild of a 2019 college project and a learning project, so clear code and
 clear reasons matter as much as working features.
 
-**Status:** the build works and opens an empty window. The rules come next.
+**Status:** the chess rules are complete and tested. The window is still empty;
+drawing the board comes next.
 
 ## Commands
 

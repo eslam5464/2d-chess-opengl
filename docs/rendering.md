@@ -60,10 +60,32 @@ then once more on top in its own colour. What sticks out is the outline.
 **Smooth edges** come from multisampling. The graphics card measures each pixel
 at four places and mixes the results, so slanted lines do not look like stairs.
 
+## Highlights
+
+`BoardView` receives a `Highlights` value that says which squares to mark. It
+only draws them; `App` decides what they are.
+
+| Mark | Meaning |
+|---|---|
+| Orange square | The selected piece |
+| Diamond | An empty square it can move to |
+| Four corners | A piece it can capture |
+| Yellow squares | The last move |
+| Red square | A king in check |
+
+The colour of a mark is mixed with the colour of the square, so light and dark
+squares stay different. The diamonds and corners are triangles too.
+
+## The side panel
+
+[Dear ImGui](decisions/0013-dear-imgui-for-the-side-panel.md) draws the panel
+over the finished board. The board gets the rest of the window, and
+`BoardLayout` centres it there.
+
 ## From a click to a square
 
 `BoardLayout` answers two questions: where is a square, and which square is here?
-Drawing uses the first and clicking will use the second. Both come from the same
+Drawing uses the first and clicking uses the second. Both come from the same
 numbers, so they cannot disagree. In 2019 the click code assumed an 800 by 600
 window and was wrong after a resize.
 

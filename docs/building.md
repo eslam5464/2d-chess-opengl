@@ -2,7 +2,12 @@
 
 This page shows how to turn the source code into an executable for Linux or
 Windows. Each system needs a few tools once, followed by the same three
-commands.
+commands. Start with the source code:
+
+```bash
+git clone https://github.com/eslam5464/2d-chess-opengl.git
+cd 2d-chess-opengl
+```
 
 > [!TIP]
 > The first configure downloads GLFW and Dear ImGui, so it needs an internet

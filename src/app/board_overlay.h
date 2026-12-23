@@ -24,8 +24,8 @@ class BoardOverlay {
   // Writes a to h below the board and 1 to 8 at its left.
   void DrawEdgeNames(Color bottom) const;
 
-  // Writes the full name, such as "e4", on the selected square and on every
-  // square where that piece can go.
+  // Writes the full name, such as "e4", on the selected square, on every square
+  // where that piece can go, and on the squares of the inspected move.
   void DrawMoveNames(const Highlights& highlights) const;
 
   void DrawLiftedPieces(const Position& position,

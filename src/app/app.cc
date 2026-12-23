@@ -238,6 +238,7 @@ App::Areas App::CurrentAreas() const {
 Highlights App::CurrentHighlights() const {
   const Position& position = game_.position();
   Highlights highlights;
+  highlights.inspected_move = side_panel_.hovered_move();
   if (!game_.history().empty()) {
     highlights.last_move = game_.history().back().move;
   }

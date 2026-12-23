@@ -17,14 +17,15 @@ found it very confusing.
 
 ## Decision
 
-Option 3, with the standard notation in a tooltip. The names match the letters
-and numbers along the edges of the board, so nothing has to be learned first.
+Option 3. Resting the mouse on a move shows option 2 and the standard notation.
+The names match the letters and numbers along the edges of the board, so nothing
+has to be learned first.
 
 ## Consequences
 
 - `PlayedMove` also stores the piece and what it captured. The captured pieces in
   the panel use the same facts.
-- `Notation()` stays, for the tooltip and the tests.
+- `DescribeMove()` writes the sentence, and `Notation()` stays beside it.
 - The font has no arrow, so the panel draws one.
 - `AddPiece()` draws the pictures from the same shapes as the board.
 - The panel is wider, 320 instead of 250.

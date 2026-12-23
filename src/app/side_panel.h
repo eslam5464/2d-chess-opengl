@@ -2,6 +2,7 @@
 #define CHESS2D_APP_SIDE_PANEL_H_
 
 #include <cstddef>
+#include <optional>
 
 #include "app/frame_rate.h"
 #include "app/settings.h"
@@ -24,6 +25,9 @@ class SidePanel {
   PanelAction Draw(const Game& game, const FrameRate& frame_rate,
                    Settings& settings, Point top_left, Size size);
 
+  // Returns the move in the list that the mouse rested on during Draw().
+  const std::optional<Move>& hovered_move() const { return hovered_move_; }
+
  private:
   // The settings take the place of the game, so that the board stays visible.
   enum class View { kGame, kSettings };
@@ -33,6 +37,7 @@ class SidePanel {
   void DrawMoves(const Game& game, float room_below);
 
   View view_ = View::kGame;
+  std::optional<Move> hovered_move_;
 
   // How many moves the list had last time. When it grows, scroll to the end.
   std::size_t moves_drawn_ = 0;

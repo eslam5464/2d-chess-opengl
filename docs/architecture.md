@@ -39,7 +39,8 @@ flowchart TD
 | `App` | Connect everything and run the main loop |
 | `Window` | Own the window |
 | `Gui` | Own Dear ImGui, the library for buttons and text, and read the mouse |
-| `SidePanel` | Show the status, settings and moves, and report which button was pressed |
+| `SidePanel` | Show the status and moves, and report which button was pressed |
+| `DrawSettingsView()` | Let the player change the settings |
 | `BoardOverlay` | Draw square names and pieces in the air on top of the board |
 | `DrawPromotionPicker()` | Ask what a pawn should become |
 | `HumanPlayer` | Turn pressing, dragging and releasing the mouse into a move |

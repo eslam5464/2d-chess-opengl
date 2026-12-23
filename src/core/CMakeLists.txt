@@ -3,7 +3,9 @@ add_library(chess2d_core STATIC
   castling.cc
   game.cc
   material.cc
+  move_description.cc
   move_generation.cc
+  names.cc
   notation.cc
   position.cc
   square.cc)

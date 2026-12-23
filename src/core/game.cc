@@ -71,7 +71,8 @@ bool Game::Play(const Move& move) {
     captured = position().PieceAt(*square);
   }
   history_.push_back({move, *position().PieceAt(move.from), captured,
-                      Notation(position(), move)});
+                      Notation(position(), move),
+                      DescribeMove(position(), move)});
   positions_.push_back(position().After(move));
   return true;
 }

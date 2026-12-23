@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "core/move.h"
+#include "core/move_description.h"
 #include "core/piece.h"
 #include "core/position.h"
 
@@ -28,6 +29,7 @@ struct PlayedMove {
   std::optional<Piece> captured;
   // The move in chess notation, such as "Nf3".
   std::string notation;
+  MoveDescription description;
 };
 
 // One game of chess from its first position to its end. It accepts only legal

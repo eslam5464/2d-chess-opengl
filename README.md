@@ -6,11 +6,12 @@ A chess game drawn entirely from triangles and rectangles with OpenGL.
 > This 2019 college project is being rebuilt with modern C++ and OpenGL for
 > Linux and Windows. There is nothing to download yet.
 
-![A game in progress, with the possible moves of a bishop marked](docs/images/board.png)
+![A finished game. The mouse rests on the last move, which is explained in words](docs/images/board.png)
 
 - All chess rules, including castling, en passant, promotion and every draw
 - Click or drag the pieces; possible moves, the last move and check are marked
-- A move list you can read without knowing chess notation
+- A move list you can read without knowing chess notation, with every move
+  explained in words
 - Square names, captured pieces, undo and a board that can be turned around
 
 Two people can play on one computer. A computer opponent comes next.

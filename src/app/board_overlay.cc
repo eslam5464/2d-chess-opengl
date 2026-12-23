@@ -51,6 +51,10 @@ void BoardOverlay::DrawEdgeNames(Color bottom) const {
 void BoardOverlay::DrawMoveNames(const Highlights& highlights) const {
   std::vector<Square> squares = highlights.targets;
   if (highlights.selected) squares.push_back(*highlights.selected);
+  if (const std::optional<Move>& move = highlights.inspected_move) {
+    squares.push_back(move->from);
+    squares.push_back(move->to);
+  }
   const float offset = square_size_ * kNameOffset;
   for (const Square square : squares) {
     const Point corner = ToWindowUnits(layout_.TopLeft(square));

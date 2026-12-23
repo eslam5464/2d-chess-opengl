@@ -16,6 +16,8 @@ inline constexpr Rgb kDarkSquare = {0.42F, 0.56F, 0.46F};
 
 // Squares to mark so that the player can see what is going on.
 struct Highlights {
+  // An earlier move that the player is looking at in the move list.
+  std::optional<Move> inspected_move;
   std::optional<Move> last_move;
   std::optional<Square> selected;
   // Where the selected piece can go.

@@ -1,6 +1,7 @@
 add_executable(core_tests
   core/game_test.cc
   core/material_test.cc
+  core/move_description_test.cc
   core/move_generation_test.cc
   core/perft_test.cc
   core/position_test.cc)

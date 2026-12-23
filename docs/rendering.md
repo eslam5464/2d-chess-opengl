@@ -73,6 +73,7 @@ at four places and mixes the results, so slanted lines do not look like stairs.
 | Diamond | An empty square it can move to |
 | Three corners | A piece it can capture. The fourth holds the name of the square |
 | Yellow squares | The last move |
+| Blue squares | An earlier move that the mouse rests on in the list |
 | Red square | A king in check |
 
 The colour of a mark is mixed with the colour of the square, so light and dark

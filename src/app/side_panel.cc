@@ -11,6 +11,7 @@
 #include "core/castling.h"
 #include "core/material.h"
 #include "core/move_generation.h"
+#include "core/names.h"
 
 namespace chess2d {
 namespace {
@@ -22,6 +23,8 @@ constexpr float kStatusLines = 2;
 
 // How far apart captured pieces are, compared to their size.
 constexpr float kCaptureSpacing = 0.8F;
+// The space inside the box that explains a move, compared to the panel's.
+constexpr float kBoxPadding = 0.7F;
 // Measured in lines of text.
 constexpr float kArrowLength = 0.8F;
 constexpr float kWordGap = 0.3F;
@@ -32,10 +35,6 @@ constexpr float kArrowThickness = 0.25F;
 constexpr ImGuiTableFlags kMoveTable = ImGuiTableFlags_ScrollY |
                                        ImGuiTableFlags_RowBg |
                                        ImGuiTableFlags_SizingStretchProp;
-
-std::string NameOf(Color color) {
-  return color == Color::kWhite ? "White" : "Black";
-}
 
 std::string StatusOf(const Game& game) {
   const Color side = game.position().side_to_move();
@@ -161,8 +160,37 @@ void RowArrow() {
                               {tip.x - head, tip.y + head / 2}, color);
 }
 
+// Explains a move in words, in a box next to the item drawn last. The box stays
+// in the panel, so that it never covers the squares marked on the board.
+void DrawExplanation(const PlayedMove& played) {
+  const float gap = ImGui::GetStyle().ItemSpacing.y;
+  // As wide as the whole panel, so that a sentence fits on one line.
+  const ImVec2 margin = ImGui::GetStyle().WindowPadding;
+  const float left = ImGui::GetWindowPos().x - margin.x;
+  const float width = ImGui::GetWindowWidth() + 2 * margin.x;
+  const bool fits_below =
+      ImGui::GetItemRectMax().y < ImGui::GetMainViewport()->Size.y / 2;
+  if (fits_below) {
+    ImGui::SetNextWindowPos({left, ImGui::GetItemRectMax().y + gap});
+  } else {
+    ImGui::SetNextWindowPos({left, ImGui::GetItemRectMin().y - gap},
+                            ImGuiCond_Always, {0, 1});
+  }
+  ImGui::SetNextWindowSize({width, 0});
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,
+                      {margin.x * kBoxPadding, margin.y * kBoxPadding});
+  ImGui::BeginTooltip();
+  ImGui::TextWrapped("%s", played.description.sentence.c_str());
+  for (const std::string& note : played.description.notes) {
+    ImGui::TextWrapped("%s", note.c_str());
+  }
+  ImGui::TextDisabled("Notation: %s", played.notation.c_str());
+  ImGui::EndTooltip();
+  ImGui::PopStyleVar();
+}
+
 // Describes a move without chess notation: a picture of the piece, where it
-// came from and where it went. The notation appears under the mouse.
+// came from and where it went.
 void DrawMove(const PlayedMove& played) {
   const Move& move = played.move;
   ImGui::BeginGroup();
@@ -194,9 +222,6 @@ void DrawMove(const PlayedMove& played) {
     PiecePicture({*move.promotion, played.piece.color});
   }
   ImGui::EndGroup();
-  if (ImGui::IsItemHovered()) {
-    ImGui::SetTooltip("Chess notation: %s", played.notation.c_str());
-  }
 }
 
 }  // namespace
@@ -209,6 +234,7 @@ PanelAction SidePanel::Draw(const Game& game, const FrameRate& frame_rate,
   ImGui::Begin("Side panel", nullptr,
                ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove);
 
+  hovered_move_.reset();
   DrawStatus(game);
   PanelAction action = PanelAction::kNone;
   if (view_ == View::kSettings) {
@@ -257,6 +283,10 @@ void SidePanel::DrawMoves(const Game& game, float room_below) {
     }
     ImGui::TableNextColumn();
     DrawMove(moves[i]);
+    if (ImGui::IsItemHovered()) {
+      DrawExplanation(moves[i]);
+      hovered_move_ = moves[i].move;
+    }
   }
   if (moves.size() > moves_drawn_) ImGui::SetScrollHereY(1.0F);
   moves_drawn_ = moves.size();

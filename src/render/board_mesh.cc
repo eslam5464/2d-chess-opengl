@@ -15,6 +15,7 @@ struct Tint {
   Rgb color;
   float strength;
 };
+constexpr Tint kInspected = {{0.20F, 0.48F, 0.92F}, 0.70F};
 constexpr Tint kLastMove = {{0.95F, 0.80F, 0.25F}, 0.45F};
 constexpr Tint kSelected = {{0.98F, 0.65F, 0.10F}, 0.75F};
 constexpr Tint kCheck = {{0.88F, 0.18F, 0.15F}, 0.75F};
@@ -32,16 +33,21 @@ Rgb Apply(const Tint& tint, Rgb base) {
           mix(base.blue, tint.color.blue)};
 }
 
+// Reports whether a move starts or ends on this square.
+bool IsPartOf(const std::optional<Move>& move, Square square) {
+  return move && (square == move->from || square == move->to);
+}
+
 // Returns the colour of a square, including at most one highlight. The most
 // urgent one wins.
 Rgb SquareColor(Square square, const Highlights& highlights) {
   const Rgb color = square.is_dark() ? kDarkSquare : kLightSquare;
+  if (IsPartOf(highlights.inspected_move, square)) {
+    return Apply(kInspected, color);
+  }
   if (square == highlights.selected) return Apply(kSelected, color);
   if (square == highlights.check) return Apply(kCheck, color);
-  const std::optional<Move>& last = highlights.last_move;
-  if (last && (square == last->from || square == last->to)) {
-    return Apply(kLastMove, color);
-  }
+  if (IsPartOf(highlights.last_move, square)) return Apply(kLastMove, color);
   return color;
 }
 

@@ -35,8 +35,23 @@ their full name, such as `e4`. The switch does not change that.
 | Castling | picture, castles | `O-O` |
 | A pawn becomes a queen | picture, a7 → a8, picture of the queen | `a8=Q` |
 
-The notation appears when the mouse rests on a move, for players who want to
-learn it. [Decision 0015](decisions/0015-move-list-without-notation.md) explains
+Resting the mouse on a move explains it in words. The sentences come from
+`DescribeMove()`:
+
+| What happened | Example |
+|---|---|
+| A piece moves | White pawn moves from e2 to e4 |
+| A piece captures | White bishop takes knight on f3 |
+| En passant | White pawn takes pawn on d6. *En passant: it takes a pawn that just passed beside it* |
+| Castling | White king castles to g1. *The rook jumps over it to f1* |
+| Promotion | White pawn moves from a7 to a8. *It becomes a queen* |
+| Check, checkmate | *Check: Black's king is attacked* |
+
+The last line shows the notation, for players who want to learn it. Meanwhile the
+board marks both squares of the move in blue. The pieces stay where they are now,
+so the past cannot be mistaken for the current game.
+
+[Decision 0015](decisions/0015-move-list-without-notation.md) explains
 the choice.
 
 ## Moving a piece
@@ -53,7 +68,8 @@ Click a piece and then a square, or drag the piece there. Both go through
 A hand is never perfectly still, so a piece only leaves its square after the
 mouse has moved a few pixels.
 
-After a click, the piece slides for 0.2 seconds, so the eye can follow it. The
+After a click, the piece slides for 0.2 seconds, so the eye can follow it. **Slide
+pieces** turns this off for players who dislike movement. The
 rook slides too when castling, and undo slides back. A piece that was dragged is
 already there. The game has changed before the slide begins; `Slide` only affects
 the picture.
@@ -74,8 +90,19 @@ The game draws only when something changes. While a piece is dragged or slides,
 | Unlimited | As often as possible. Uses the most power and can show parts of two pictures at once |
 | 60, 30 | At most this many. Saves power |
 
-**Show FPS** displays the measured speed. Between moves it is 0, so the panel
-also shows the speed of the last move.
+**Show FPS** displays the measured speed at the bottom of the panel. Between moves
+it is 0, so the speed of the last move is shown too.
+
+## The settings
+
+**Settings** replaces the lower part of the side panel until the player presses
+**Back to game** or Escape. The board stays visible and the game can go on.
+
+| Finding | What we took |
+|---|---|
+| [Microsoft](https://learn.microsoft.com/en-us/windows/apps/design/app-settings/guidelines-for-app-settings): apply a change at once, without a confirm button | No "Save" button |
+| Microsoft: everyday actions do not belong in settings, and a page should have only four or five | Undo and similar buttons stay with the game; four settings on one page |
+| [Material Design](https://m1.material.io/patterns/settings.html): explain a setting in one line below its name | A short grey hint under each one |
 
 ## Window size
 

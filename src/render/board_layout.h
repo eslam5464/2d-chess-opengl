@@ -9,6 +9,10 @@
 
 namespace chess2d {
 
+// The smallest empty space around the board, measured in squares. The letters
+// and numbers of the squares go there.
+inline constexpr float kBoardMargin = 0.4F;
+
 // Knows where each square of the board is inside the window. Drawing and
 // clicking both use it, so a click always lands on the square the player sees.
 //

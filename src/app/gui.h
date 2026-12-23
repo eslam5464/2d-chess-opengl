@@ -27,9 +27,18 @@ class Gui {
   // Draws everything described since BeginFrame() over the current picture.
   void Render();
 
-  // Returns where the left mouse button was just pressed, in window units.
-  // Returns nothing if it was not, or if a panel or button is there.
-  std::optional<Point> ClickOutsidePanels() const;
+  // Returns where the mouse is, in window units, or nothing if it is unknown.
+  std::optional<Point> MousePosition() const;
+
+  // Reports whether the left button has just gone down, and not on a panel.
+  bool WasPressedOutsidePanels() const;
+
+  // Reports whether the left button has just come up.
+  bool WasReleased() const;
+
+  // Reports whether the mouse has moved noticeably with the left button down. A
+  // hand is never perfectly still, so a click may move a little.
+  bool IsDragging() const;
 
   // Reports whether mouse input is still waiting for the next frame. The
   // library spreads quick input over several frames, so that a fast click is

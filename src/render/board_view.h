@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "core/position.h"
 #include "render/board_layout.h"
@@ -21,9 +22,11 @@ class BoardView {
   // shaders.
   static std::unique_ptr<BoardView> Create(std::string& error);
 
-  // Fills the whole window with the board and its background.
+  // Fills the whole window with the board and its background. Leaves out the
+  // pieces on `lifted` squares.
   void Draw(const Position& position, const Highlights& highlights,
-            const BoardLayout& layout, Size framebuffer);
+            const std::vector<Square>& lifted, const BoardLayout& layout,
+            Size framebuffer);
 
  private:
   explicit BoardView(std::unique_ptr<ShaderProgram> shader);

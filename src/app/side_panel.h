@@ -3,6 +3,8 @@
 
 #include <cstddef>
 
+#include "app/frame_rate.h"
+#include "app/settings.h"
 #include "core/game.h"
 #include "render/geometry.h"
 
@@ -11,13 +13,16 @@ namespace chess2d {
 // What the player asked for by pressing a button.
 enum class PanelAction { kNone, kNewGame, kUndo, kFlipBoard };
 
-// The strip beside the board: whose turn it is, buttons, and the moves so far.
-// It only reads the game and reports button presses; the caller acts on them.
+// The strip beside the board: whose turn it is, buttons, settings, captured
+// pieces and the moves so far. It only reads the game and reports button
+// presses; the caller acts on them.
 class SidePanel {
  public:
-  // Draws the panel and returns the button that was just pressed. Call it
-  // between Gui::BeginFrame() and Gui::Render(). Sizes are in window units.
-  PanelAction Draw(const Game& game, Point top_left, Size size);
+  // Draws the panel and returns the button that was just pressed. Writes what
+  // the player chooses into `settings`. Call it between Gui::BeginFrame() and
+  // Gui::Render(). Sizes are in window units.
+  PanelAction Draw(const Game& game, const FrameRate& frame_rate,
+                   Settings& settings, Point top_left, Size size);
 
  private:
   void DrawMoves(const Game& game);

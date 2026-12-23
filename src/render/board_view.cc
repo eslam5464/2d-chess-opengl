@@ -48,6 +48,7 @@ BoardView::BoardView(std::unique_ptr<ShaderProgram> shader)
     : shader_(std::move(shader)) {}
 
 void BoardView::Draw(const Position& position, const Highlights& highlights,
+                     const std::vector<Square>& lifted,
                      const BoardLayout& layout, Size framebuffer) {
   glViewport(0, 0, framebuffer.width, framebuffer.height);
   glClearColor(kBackground.red, kBackground.green, kBackground.blue, 1.0F);
@@ -55,7 +56,7 @@ void BoardView::Draw(const Position& position, const Highlights& highlights,
 
   shader_->Use();
   shader_->SetSize("framebuffer_size", framebuffer);
-  triangles_.Draw(BuildBoardMesh(position, highlights, layout));
+  triangles_.Draw(BuildBoardMesh(position, highlights, lifted, layout));
 }
 
 }  // namespace chess2d

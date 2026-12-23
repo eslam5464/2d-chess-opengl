@@ -1,16 +1,28 @@
+# Turns the mouse into moves. No window code, so tests need no screen.
+add_library(chess2d_input STATIC human_player.cc)
+target_link_libraries(chess2d_input PUBLIC chess2d_core)
+
 # WIN32 stops Windows from opening a console window beside the game.
 add_executable(chess2d WIN32
   app.cc
+  board_overlay.cc
   error_message.cc
+  frame_limiter.cc
+  frame_rate.cc
   gui.cc
-  human_player.cc
   main.cc
+  piece_picture.cc
   promotion_picker.cc
   side_panel.cc
+  slide.cc
   window.cc)
-target_link_libraries(chess2d PRIVATE chess2d_render glad glfw imgui)
+target_link_libraries(chess2d PRIVATE
+  chess2d_input chess2d_render glad glfw imgui)
 target_compile_definitions(chess2d PRIVATE
   CHESS2D_VERSION="${PROJECT_VERSION}")
+if(WIN32)
+  target_link_libraries(chess2d PRIVATE winmm)  # Precise sleeping
+endif()
 if(MSVC)
   # WIN32 programs expect WinMain(). Keep the portable main() instead.
   target_link_options(chess2d PRIVATE /ENTRY:mainCRTStartup)

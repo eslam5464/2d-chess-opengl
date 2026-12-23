@@ -76,6 +76,7 @@ through these public interfaces:
 1. `Game` and `Position`: the rules
 2. `BestMove()`: the computer player
 3. Screen point to board square: clicks after resizing or flipping
+4. `HumanPlayer`: pressing, dragging and releasing the mouse
 
 Take expected results from an outside source such as published perft counts,
 never from our own code.

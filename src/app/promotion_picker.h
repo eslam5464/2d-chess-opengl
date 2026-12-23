@@ -8,10 +8,10 @@
 
 namespace chess2d {
 
-// Asks what a pawn should become, in a small window around `center`, which is
-// in window units. Returns the choice once the player has made one. Call it
-// between Gui::BeginFrame() and Gui::Render().
-std::optional<PieceType> DrawPromotionPicker(Point center);
+// Asks what a pawn of this colour should become, in a small window around
+// `center`, which is in window units. Returns the choice once the player has
+// made one. Call it between Gui::BeginFrame() and Gui::Render().
+std::optional<PieceType> DrawPromotionPicker(Point center, Color color);
 
 }  // namespace chess2d
 

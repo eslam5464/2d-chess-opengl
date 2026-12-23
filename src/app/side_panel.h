@@ -2,7 +2,6 @@
 #define CHESS2D_APP_SIDE_PANEL_H_
 
 #include <cstddef>
-#include <optional>
 
 #include "core/game.h"
 #include "render/geometry.h"
@@ -26,10 +25,6 @@ class SidePanel {
   // How many moves the list had last time. When it grows, scroll to the end.
   std::size_t moves_drawn_ = 0;
 };
-
-// Asks what a pawn should become, in a small window around `center`. Returns
-// the choice once the player has made one.
-std::optional<PieceType> DrawPromotionPicker(Point center);
 
 }  // namespace chess2d
 

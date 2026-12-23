@@ -49,6 +49,15 @@ TEST_CASE("Only the side to move has moves") {
   CHECK(TargetsFrom("7k/4p3/8/8/8/8/4P3/7K w - - 0 1", "e7").empty());
 }
 
+TEST_CASE("The moves of one piece can be asked for on their own") {
+  const Position start = Position::Start();
+  CHECK(LegalMovesFrom(start, *Square::FromName("b1")).size() == 2);
+  // A blocked piece, an empty square and an enemy piece.
+  CHECK(LegalMovesFrom(start, *Square::FromName("a1")).empty());
+  CHECK(LegalMovesFrom(start, *Square::FromName("e4")).empty());
+  CHECK(LegalMovesFrom(start, *Square::FromName("b8")).empty());
+}
+
 TEST_CASE("Check is detected from every kind of piece") {
   CHECK(
       IsInCheck(PositionFrom("4r2k/8/8/8/8/8/8/4K3 w - - 0 1"), Color::kWhite));

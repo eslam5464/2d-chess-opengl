@@ -3,6 +3,7 @@ add_library(chess2d_layout STATIC board_layout.cc)
 target_link_libraries(chess2d_layout PUBLIC chess2d_core)
 
 add_library(chess2d_render STATIC
+  board_mesh.cc
   board_view.cc
   mesh.cc
   piece_shapes.cc

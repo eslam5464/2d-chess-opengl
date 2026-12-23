@@ -15,23 +15,9 @@ constexpr float kStatusTextScale = 1.3F;
 // Enough for the longest message.
 constexpr float kStatusLines = 3;
 
-constexpr ImGuiWindowFlags kFixedWindow = ImGuiWindowFlags_NoDecoration |
-                                          ImGuiWindowFlags_NoMove |
-                                          ImGuiWindowFlags_NoSavedSettings;
-
 constexpr ImGuiTableFlags kMoveTable = ImGuiTableFlags_ScrollY |
                                        ImGuiTableFlags_RowBg |
                                        ImGuiTableFlags_SizingStretchProp;
-
-struct PromotionChoice {
-  const char* label;
-  PieceType piece;
-};
-constexpr PromotionChoice kPromotionChoices[] = {
-    {"Queen", PieceType::kQueen},
-    {"Rook", PieceType::kRook},
-    {"Bishop", PieceType::kBishop},
-    {"Knight", PieceType::kKnight}};
 
 std::string NameOf(Color color) {
   return color == Color::kWhite ? "White" : "Black";
@@ -87,7 +73,8 @@ PanelAction SidePanel::Draw(const Game& game, Point top_left, Size size) {
   ImGui::SetNextWindowPos({top_left.x, top_left.y});
   ImGui::SetNextWindowSize(
       {static_cast<float>(size.width), static_cast<float>(size.height)});
-  ImGui::Begin("Side panel", nullptr, kFixedWindow);
+  ImGui::Begin("Side panel", nullptr,
+               ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove);
 
   DrawStatus(game);
 
@@ -117,20 +104,6 @@ void SidePanel::DrawMoves(const Game& game) {
   if (moves.size() > moves_drawn_) ImGui::SetScrollHereY(1.0F);
   moves_drawn_ = moves.size();
   ImGui::EndTable();
-}
-
-std::optional<PieceType> DrawPromotionPicker(Point center) {
-  ImGui::SetNextWindowPos({center.x, center.y}, ImGuiCond_Always, {0.5F, 0.5F});
-  ImGui::Begin("Promotion", nullptr,
-               kFixedWindow | ImGuiWindowFlags_AlwaysAutoResize);
-  ImGui::TextUnformatted("Promote the pawn to:");
-  std::optional<PieceType> chosen;
-  for (const PromotionChoice& choice : kPromotionChoices) {
-    if (choice.piece != PieceType::kQueen) ImGui::SameLine();
-    if (ImGui::Button(choice.label)) chosen = choice.piece;
-  }
-  ImGui::End();
-  return chosen;
 }
 
 }  // namespace chess2d

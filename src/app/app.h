@@ -24,9 +24,12 @@ class App {
   void Run();
 
  private:
-  // Sizes for the current window. Both parts are in window units.
+  // Where the board and the side panel are in the current window. Drawing the
+  // board needs pixels; everything else uses window units, like the mouse.
   struct Areas {
-    Size board;
+    Size board_pixels;
+    Point board_center;
+    Point panel_corner;
     Size panel;
   };
 
@@ -38,8 +41,7 @@ class App {
 
   void HandleBoardClick(const BoardLayout& layout);
   void HandlePanel(PanelAction action);
-  void HandlePromotion(Size board_area);
-  void Play(const Move& move);
+  void HandlePromotion(Point board_center);
 
   Areas CurrentAreas() const;
   Highlights CurrentHighlights() const;

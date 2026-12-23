@@ -5,6 +5,7 @@ add_executable(chess2d WIN32
   gui.cc
   human_player.cc
   main.cc
+  promotion_picker.cc
   side_panel.cc
   window.cc)
 target_link_libraries(chess2d PRIVATE chess2d_render glad glfw imgui)

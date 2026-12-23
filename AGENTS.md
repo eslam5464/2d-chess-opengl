@@ -4,8 +4,8 @@ A desktop chess game in C++20 and OpenGL 3.3 for Linux and Windows. It is a
 rebuild of a 2019 college project and a learning project, so clear code and
 clear reasons matter as much as working features.
 
-**Status:** two people can play a complete game with the mouse. A computer
-opponent comes next.
+**Status:** a complete game against the computer or another person. Downloads for
+Linux and Windows come next.
 
 ## Commands
 

@@ -5,8 +5,10 @@
 #include <optional>
 #include <vector>
 
+#include "ai/computer_player.h"
 #include "app/frame_limiter.h"
 #include "app/frame_rate.h"
+#include "app/game_setup.h"
 #include "app/gui.h"
 #include "app/human_player.h"
 #include "app/settings.h"
@@ -53,7 +55,15 @@ class App {
   // has just dropped there.
   enum class Arrival { kSlides, kDropped };
   void Play(const Move& move, Arrival arrival);
+  // Takes back the player's last move, and the computer's answer to it.
   void Undo();
+  bool CanUndo() const;
+
+  void StartGame(const GameSetup& setup);
+  bool IsComputersTurn() const;
+  // Asks the computer for a move when it is its turn, and plays the move once
+  // it is ready.
+  void LetComputerPlay();
 
   bool IsDragging() const;
   // Reports whether the picture changes even without new input.
@@ -73,6 +83,8 @@ class App {
   SidePanel side_panel_;
 
   Game game_;
+  GameSetup setup_;
+  ComputerPlayer computer_;
   HumanPlayer player_;
   Slide slide_;
   Settings settings_;

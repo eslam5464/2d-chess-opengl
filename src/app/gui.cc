@@ -21,6 +21,8 @@ void ApplyStyle(float scale) {
   style.WindowRounding = 0;
   style.WindowBorderSize = 0;
   style.Colors[ImGuiCol_WindowBg] = {0.10F, 0.12F, 0.15F, 1.0F};
+  // Empty check boxes must stand out from the panel.
+  style.Colors[ImGuiCol_FrameBg] = {0.22F, 0.26F, 0.32F, 1.0F};
   // Text behind a box must not shine through.
   style.Colors[ImGuiCol_PopupBg] = {0.05F, 0.06F, 0.08F, 1.0F};
   style.FontSizeBase = kFontSize;

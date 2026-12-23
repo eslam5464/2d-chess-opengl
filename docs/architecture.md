@@ -19,7 +19,7 @@ flowchart TD
 | `app` | Opens the window, turns the mouse into moves, shows the side panel |
 | `core` | Knows all the [chess rules](chess-rules.md) |
 | `render` | [Draws](rendering.md) the board and pieces |
-| `ai` | Planned |
+| `ai` | Chooses moves for the [computer player](computer-player.md) |
 
 ## Rules that must stay true
 
@@ -40,6 +40,7 @@ flowchart TD
 | `Window` | Own the window |
 | `Gui` | Own Dear ImGui, the library for buttons and text, and read the mouse |
 | `SidePanel` | Show the status and moves, and report which button was pressed |
+| `DrawNewGameView()` | Ask who plays, on which side and how well |
 | `DrawSettingsView()` | Let the player change the settings |
 | `BoardOverlay` | Draw square names and pieces in the air on top of the board |
 | `DrawPromotionPicker()` | Ask what a pawn should become |
@@ -71,6 +72,10 @@ exact rules. Either way a move is played only if `LegalMoves()` contains it. Whe
 a pawn reaches the last rank, `HumanPlayer` waits until the player has chosen a
 new piece. Clicking elsewhere on the board cancels the move.
 
+`ComputerPlayer`, in `src/ai/`, also only suggests a move.
+[Decision 0017](decisions/0017-no-common-player-interface.md) explains why the
+two kinds of player share no base class.
+
 ## Resources clean up after themselves
 
 An OpenGL window must be closed, and GLFW shut down, however the program ends.
@@ -101,7 +106,9 @@ flowchart LR
 ```
 
 Drawing happens on a hidden image, the back buffer. Swapping shows it in one
-step, so a half-drawn board is never visible. While a piece is dragged or slides,
+step, so a half-drawn board is never visible. The computer thinks on a
+[second thread](computer-player.md#thinking-without-freezing-the-window), which
+wakes the loop when it has a move. While a piece is dragged or slides,
 the program keeps drawing. Otherwise it sleeps until there is a click, key press
 or resize. [Decision 0016](decisions/0016-draw-until-nothing-moves.md) explains
 the details.

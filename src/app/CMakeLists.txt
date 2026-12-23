@@ -11,6 +11,8 @@ add_executable(chess2d WIN32
   frame_rate.cc
   gui.cc
   main.cc
+  new_game_view.cc
+  panel_parts.cc
   piece_picture.cc
   promotion_picker.cc
   settings_view.cc
@@ -18,7 +20,7 @@ add_executable(chess2d WIN32
   slide.cc
   window.cc)
 target_link_libraries(chess2d PRIVATE
-  chess2d_input chess2d_render glad glfw imgui)
+  chess2d_ai chess2d_input chess2d_render glad glfw imgui)
 target_compile_definitions(chess2d PRIVATE
   CHESS2D_VERSION="${PROJECT_VERSION}")
 if(WIN32)

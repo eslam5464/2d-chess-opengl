@@ -15,6 +15,7 @@ include(CTest)
 include(Dependencies)
 
 add_subdirectory(src)
+include(Packaging)
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()

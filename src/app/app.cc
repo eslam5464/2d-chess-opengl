@@ -14,7 +14,7 @@ namespace {
 constexpr Size kInitialWindowSize = {1000, 750};
 constexpr float kPanelWidth = 250;
 // Leaves room for the side panel and a usable board.
-constexpr Size kMinimumWindowSize = {560, 360};
+constexpr Size kMinimumWindowSize = {800, 600};
 
 // A new part of the user interface needs a second frame to find its size, and a
 // third to react to the mouse there.

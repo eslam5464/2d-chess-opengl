@@ -22,7 +22,8 @@ namespace chess2d {
 //   }
 class Window {
  public:
-  // Opens a window with the given content size. Shows the user a message and
+  // Opens a window with the given content size, or a smaller one if that does
+  // not fit on the screen. Shows the user a message and
   // returns nullptr if there is no screen or no OpenGL 3.3 support.
   static std::unique_ptr<Window> Open(const std::string& title, Size size);
 
@@ -31,7 +32,7 @@ class Window {
   Window& operator=(const Window&) = delete;
 
   // Stops the user from making the window smaller than this, in the units of
-  // WindowSize().
+  // WindowSize(). A size that does not fit on the screen is reduced.
   void SetMinimumSize(Size size);
 
   // Reports whether the user has asked to close the window.

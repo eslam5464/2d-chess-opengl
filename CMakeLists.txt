@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22...4.5)
-project(chess2d VERSION 2.1.0 LANGUAGES C CXX)
+project(chess2d VERSION 2.1.1 LANGUAGES C CXX)
 
 option(CHESS2D_WARNINGS_AS_ERRORS "Fail the build on compiler warnings" OFF)
 option(CHESS2D_SANITIZERS "Detect memory errors and undefined behaviour" OFF)

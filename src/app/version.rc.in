@@ -1,0 +1,28 @@
+// What Windows shows under Properties > Details for the program. CMake fills in
+// the version.
+#include <winver.h>
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904b0"  // American English, Unicode
+    BEGIN
+      VALUE "FileDescription", "2D Chess OpenGL"
+      VALUE "FileVersion", "@PROJECT_VERSION@"
+      VALUE "InternalName", "chess2d"
+      VALUE "LegalCopyright", "MIT License"
+      VALUE "OriginalFilename", "chess2d.exe"
+      VALUE "ProductName", "2D Chess OpenGL"
+      VALUE "ProductVersion", "@PROJECT_VERSION@"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

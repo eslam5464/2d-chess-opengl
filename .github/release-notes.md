@@ -7,3 +7,5 @@
   run `./chess2d` instead.
 
 The archives hold the same programs with a short guide.
+
+[Code signing policy](https://github.com/eslam5464/2d-chess-opengl/blob/master/docs/code-signing-policy.md)

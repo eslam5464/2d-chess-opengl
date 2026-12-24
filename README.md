@@ -30,7 +30,8 @@ new as Ubuntu 22.04 (glibc 2.35).
 > [!NOTE]
 > Windows may warn that it does not know the program, because it is not signed.
 > If you trust this download, choose **More info** and then **Run anyway**. You
-> can also [check where it was built](docs/releasing.md#checking-a-download).
+> can also [check where it was built](docs/releasing.md#checking-a-download). See the
+> [code signing policy](docs/code-signing-policy.md) for the plan to sign it.
 
 ## How to play
 

@@ -28,7 +28,7 @@ flowchart LR
 |---|---|
 | `chess2d-windows.exe` | The game for Windows, ready to open |
 | `chess2d-linux` | The game for Linux; needs `chmod +x` once |
-| `chess2d-VERSION-linux-x86_64.tar.gz` | The same program for Linux, with a guide |
+| `chess2d-VERSION-linux-x86_64.tar.gz` | The same program for Linux, with a guide; needs no `chmod` |
 | `chess2d-VERSION-windows-amd64.zip` | The same program for Windows, with a guide |
 | `LICENSES.txt` | The licences of the game and its libraries |
 | `SHA256SUMS.txt` | Checksums, to notice a damaged download |

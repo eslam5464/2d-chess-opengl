@@ -19,8 +19,10 @@ The game is a single file, and there is nothing to install.
 | Windows | [**chess2d-windows.exe**](https://github.com/eslam5464/2d-chess-opengl/releases/latest/download/chess2d-windows.exe) | Open the file |
 | Linux | [**chess2d-linux**](https://github.com/eslam5464/2d-chess-opengl/releases/latest/download/chess2d-linux) | `chmod +x chess2d-linux`, then `./chess2d-linux` |
 
-The [releases page](https://github.com/eslam5464/2d-chess-opengl/releases/latest) also has archives with the
-same programs and a short guide.
+To skip the `chmod` command on Linux, get the `.tar.gz` file from the
+[releases page](https://github.com/eslam5464/2d-chess-opengl/releases/latest)
+instead. Unpack it and run `./chess2d` in the new folder. The page has a `.zip`
+file for Windows too.
 
 You need a graphics driver with OpenGL 3.3. On Linux, the system must be about as
 new as Ubuntu 22.04 (glibc 2.35).

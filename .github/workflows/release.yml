@@ -60,4 +60,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" chess2d-* LICENSES.txt SHA256SUMS.txt \
             --verify-tag --generate-notes \
             --title "2D Chess OpenGL ${GITHUB_REF_NAME#v}" \
-            --notes "Windows: download \`chess2d-windows.exe\` and open it. Linux: download \`chess2d-linux\`, run \`chmod +x chess2d-linux\`, then \`./chess2d-linux\`. The archives hold the same programs with a short guide."
+            --notes "Windows: download \`chess2d-windows.exe\` and open it. Linux: download \`chess2d-linux\`, run \`chmod +x chess2d-linux\`, then \`./chess2d-linux\`. To skip the \`chmod\` command, unpack the \`.tar.gz\` file and run \`./chess2d\` instead. The archives hold the same programs with a short guide."

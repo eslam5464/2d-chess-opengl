@@ -3,6 +3,7 @@
 #include <imgui.h>
 
 #include <algorithm>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -25,12 +26,11 @@ constexpr float kStatusLines = 2;
 // How far apart captured pieces are, compared to their size.
 constexpr float kCaptureSpacing = 0.8F;
 
-std::string TurnText(const Match& match) {
+std::string TurnText(const Match& match, const GameSetup& setup) {
   if (match.WhoseTurn() == Turn::kComputer) return "Computer is thinking";
   const Position& position = match.game().position();
   const Color side = position.side_to_move();
-  std::string text =
-      match.setup().computer ? "Your move" : NameOf(side) + " to move";
+  std::string text = setup.computer ? "Your move" : NameOf(side) + " to move";
   if (IsInCheck(position, side)) text += ", in check";
   return text;
 }
@@ -42,15 +42,16 @@ std::string WinText(Color winner, const GameSetup& setup) {
 }
 
 std::string StatusOf(const Match& match) {
-  if (!match.has_started()) return "Choose your opponent";
+  const std::optional<GameSetup>& setup = match.setup();
+  if (!setup) return "Choose your opponent";
 
   const Game& game = match.game();
   const Color side = game.position().side_to_move();
   switch (game.GetOutcome()) {
     case Outcome::kOngoing:
-      return TurnText(match);
+      return TurnText(match, *setup);
     case Outcome::kCheckmate:
-      return WinText(*game.Winner(), match.setup());
+      return WinText(*game.Winner(), *setup);
     case Outcome::kStalemate:
       return "Draw: " + NameOf(side) + " has no legal move.";
     case Outcome::kFiftyMoveRule:
@@ -156,10 +157,11 @@ PanelResult SidePanel::Draw(const Match& match, const FrameRate& frame_rate,
 
   DrawStatus(match);
   PanelResult result;
+  const bool has_started = match.setup().has_value();
+  const View view = has_started ? view_ : View::kNewGame;
   // Before the first game there is nothing to go back to.
-  const bool can_go_back = match.has_started() && view_ != View::kGame;
-  const bool goes_back = can_go_back && DrawBackButton();
-  switch (view_) {
+  const bool goes_back = has_started && view != View::kGame && DrawBackButton();
+  switch (view) {
     case View::kGame:
       result = DrawGameView(match, settings);
       break;
@@ -184,7 +186,7 @@ PanelResult SidePanel::DrawGameView(const Match& match,
   PanelResult result;
   if (HalfButton("New game")) {
     // Offer the same kind of game again.
-    next_setup_ = match.setup();
+    next_setup_ = match.setup().value_or(GameSetup());
     view_ = View::kNewGame;
   }
   ImGui::SameLine();

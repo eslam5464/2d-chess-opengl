@@ -26,10 +26,10 @@ class Match {
 
   // Gives up the current game, if there is one, and starts a new one.
   void Start(const GameSetup& setup);
-  bool has_started() const { return has_started_; }
 
   const Game& game() const { return game_; }
-  const GameSetup& setup() const { return setup_; }
+  // Who plays. Empty until the first game starts.
+  const std::optional<GameSetup>& setup() const { return setup_; }
 
   // Plays a move for the side to move, whoever that is. Returns false and
   // changes nothing if it is illegal, or if the game has not started or is
@@ -50,8 +50,7 @@ class Match {
 
  private:
   Game game_;
-  GameSetup setup_;
-  bool has_started_ = false;
+  std::optional<GameSetup> setup_;
   ComputerPlayer computer_;
 };
 

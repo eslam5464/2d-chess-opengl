@@ -26,9 +26,15 @@ flowchart LR
 
 | File | Content |
 |---|---|
-| `chess2d-VERSION-linux-x86_64.tar.gz` | The game for Linux |
-| `chess2d-VERSION-windows-amd64.zip` | The game for Windows |
+| `chess2d-windows.exe` | The game for Windows, ready to open |
+| `chess2d-linux` | The game for Linux; needs `chmod +x` once |
+| `chess2d-VERSION-linux-x86_64.tar.gz` | The same program for Linux, with a guide; needs no `chmod` |
+| `chess2d-VERSION-windows-amd64.zip` | The same program for Windows, with a guide |
+| `LICENSES.txt` | The licences of the game and its libraries |
 | `SHA256SUMS.txt` | Checksums, to notice a damaged download |
+
+The first two names have no version, so the links in the README always lead to the
+latest release. The publishing job takes both programs out of the archives.
 
 Each archive holds one folder with the executable, a short `README.txt` and the
 licences of the libraries. `cmake/Packaging.cmake` decides what goes in.
@@ -58,12 +64,15 @@ that people may already have downloaded.
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS.txt
-gh attestation verify chess2d-*.tar.gz --repo eslam5464/2d-chess-opengl
+gh attestation verify chess2d-windows.exe --repo eslam5464/2d-chess-opengl
 ```
 
 The first command shows that the file is complete. The second shows that GitHub
 built it from this repository, and from which commit. It checks a signed record
 called an **attestation**, and needs the [GitHub CLI](https://cli.github.com/).
+
+For version 2.0.0 the record covers only the two archives. The single files were
+taken out of them and added later, so check an archive instead.
 
 This is not the kind of signature that Windows looks for. Such a certificate costs
 money every year, so Windows warns about the program the first time.

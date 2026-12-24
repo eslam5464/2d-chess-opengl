@@ -42,6 +42,8 @@ std::string WinText(Color winner, const GameSetup& setup) {
 }
 
 std::string StatusOf(const Match& match) {
+  if (!match.has_started()) return "Choose your opponent";
+
   const Game& game = match.game();
   const Color side = game.position().side_to_move();
   switch (game.GetOutcome()) {
@@ -154,7 +156,9 @@ PanelResult SidePanel::Draw(const Match& match, const FrameRate& frame_rate,
 
   DrawStatus(match);
   PanelResult result;
-  const bool goes_back = view_ != View::kGame && DrawBackButton();
+  // Before the first game there is nothing to go back to.
+  const bool can_go_back = match.has_started() && view_ != View::kGame;
+  const bool goes_back = can_go_back && DrawBackButton();
   switch (view_) {
     case View::kGame:
       result = DrawGameView(match, settings);

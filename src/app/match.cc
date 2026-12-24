@@ -11,9 +11,10 @@ void Match::Start(const GameSetup& setup) {
   computer_.Stop();
   game_ = Game();
   setup_ = setup;
+  has_started_ = true;
 }
 
-bool Match::Play(const Move& move) { return game_.Play(move); }
+bool Match::Play(const Move& move) { return has_started_ && game_.Play(move); }
 
 std::vector<PlayedMove> Match::Undo() {
   std::vector<PlayedMove> undone;
@@ -35,7 +36,9 @@ bool Match::CanUndo() const {
 }
 
 Turn Match::WhoseTurn() const {
-  if (game_.GetOutcome() != Outcome::kOngoing) return Turn::kNobody;
+  if (!has_started_ || game_.GetOutcome() != Outcome::kOngoing) {
+    return Turn::kNobody;
+  }
   return setup_.computer == game_.position().side_to_move() ? Turn::kComputer
                                                             : Turn::kHuman;
 }

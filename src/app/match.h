@@ -12,25 +12,28 @@
 
 namespace chess2d {
 
-// Who the game is waiting for. Nobody once it is over.
+// Who the game is waiting for. Nobody before it starts and once it is over.
 enum class Turn { kHuman, kComputer, kNobody };
 
 // A game together with who plays it. It knows whose turn it is, when the
 // computer thinks, and how much an undo takes back. It uses no window code.
 class Match {
  public:
-  // Starts a game with the default setup. Calls `on_move_ready` from another
-  // thread each time the computer has found a move.
+  // Shows the first position, but nobody can move before Start(). Calls
+  // `on_move_ready` from another thread each time the computer has found a
+  // move.
   explicit Match(std::function<void()> on_move_ready);
 
-  // Gives up the current game and starts a new one.
+  // Gives up the current game, if there is one, and starts a new one.
   void Start(const GameSetup& setup);
+  bool has_started() const { return has_started_; }
 
   const Game& game() const { return game_; }
   const GameSetup& setup() const { return setup_; }
 
   // Plays a move for the side to move, whoever that is. Returns false and
-  // changes nothing if it is illegal or the game is over.
+  // changes nothing if it is illegal, or if the game has not started or is
+  // over.
   bool Play(const Move& move);
 
   // Takes back the player's last move, and the computer's answer to it.
@@ -48,6 +51,7 @@ class Match {
  private:
   Game game_;
   GameSetup setup_;
+  bool has_started_ = false;
   ComputerPlayer computer_;
 };
 

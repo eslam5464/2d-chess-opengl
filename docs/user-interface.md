@@ -17,6 +17,13 @@ read chess notation can follow a game.
 We found no study of beginners reading chess notation. The simpler move list
 rests on the last row and on trying the game.
 
+## Choosing an opponent
+
+The game opens with the questions of **New game**: against whom, which side and
+which level. The board already shows the pieces, but nothing moves until **Start
+game** is pressed. So nobody plays a few moves before finding out who the opponent
+is. The usual answers are already chosen, and one click is enough to start.
+
 ## Names of the squares
 
 The letters a to h are below the board and the numbers 1 to 8 at its left. They

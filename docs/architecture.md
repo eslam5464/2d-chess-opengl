@@ -39,7 +39,8 @@ flowchart TD
 | `App` | Connect everything and run the main loop |
 | `Window` | Own the window |
 | `Gui` | Own Dear ImGui, the library for buttons and text, and read the mouse |
-| `SidePanel` | Show the status and moves, and report which button was pressed |
+| `SidePanel` | Show the status, buttons and captured pieces, and report what the player did |
+| `MoveList` | Show the moves, and explain the one under the mouse |
 | `DrawNewGameView()` | Ask who plays, on which side and how well |
 | `DrawSettingsView()` | Let the player change the settings |
 | `BoardOverlay` | Draw square names and pieces in the air on top of the board |
@@ -51,7 +52,7 @@ flowchart TD
 | `FrameRate` | Measure how many pictures are drawn |
 
 Only `App` knows all the others. `SidePanel` does not undo a move itself; it
-returns `PanelAction::kUndo`, and `App` asks `Match` to do it. `HumanPlayer` also
+sets `undo` in its `PanelResult`, and `App` asks `Match` to do it. `HumanPlayer` also
 only suggests a move. So there is one place to look when the game changes in an
 unexpected way.
 

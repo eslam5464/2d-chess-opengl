@@ -2,12 +2,22 @@
 
 #include <imgui.h>
 
+#include <algorithm>
 #include <iterator>
 
 #include "app/panel_parts.h"
 
 namespace chess2d {
 namespace {
+
+struct FpsChoice {
+  const char* label;
+  FpsLimit limit;
+};
+constexpr FpsChoice kFpsChoices[] = {{"Match screen", FpsLimit::kMatchScreen},
+                                     {"Unlimited", FpsLimit::kUnlimited},
+                                     {"60", FpsLimit::k60},
+                                     {"30", FpsLimit::k30}};
 
 // Draws a switch with its explanation in line with its name.
 void DrawSwitch(const char* label, bool& value, const char* hint) {
@@ -20,24 +30,25 @@ void DrawSwitch(const char* label, bool& value, const char* hint) {
 }
 
 void DrawFpsLimit(FpsLimit& limit) {
-  // In the order of FpsLimit.
-  constexpr const char* names[] = {"Match screen", "Unlimited", "60", "30"};
-  int chosen = static_cast<int>(limit);
+  const auto* chosen = std::find_if(
+      std::begin(kFpsChoices), std::end(kFpsChoices),
+      [limit](const FpsChoice& choice) { return choice.limit == limit; });
   ImGui::AlignTextToFramePadding();
   ImGui::TextUnformatted("FPS limit");
   ImGui::SameLine();
   ImGui::SetNextItemWidth(-1);
-  if (ImGui::Combo("##FPS limit", &chosen, names,
-                   static_cast<int>(std::size(names)))) {
-    limit = static_cast<FpsLimit>(chosen);
+  if (!ImGui::BeginCombo("##FPS limit", chosen->label)) return;
+  for (const FpsChoice& choice : kFpsChoices) {
+    if (ImGui::Selectable(choice.label, choice.limit == limit)) {
+      limit = choice.limit;
+    }
   }
+  ImGui::EndCombo();
 }
 
 }  // namespace
 
-bool DrawSettingsView(Settings& settings) {
-  const bool wants_back = DrawBackButton();
-
+void DrawSettingsView(Settings& settings) {
   DrawHeading("Board");
   DrawSwitch("Show square names", settings.show_square_names,
              "a to h and 1 to 8");
@@ -48,7 +59,6 @@ bool DrawSettingsView(Settings& settings) {
   DrawFpsLimit(settings.fps_limit);
   DrawHint("A lower limit saves power");
   DrawSwitch("Show FPS", settings.show_fps, "Pictures drawn per second");
-  return wants_back;
 }
 
 }  // namespace chess2d

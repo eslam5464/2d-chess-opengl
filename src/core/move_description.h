@@ -4,8 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "core/move.h"
-#include "core/position.h"
+#include "core/played_move.h"
 
 namespace chess2d {
 
@@ -17,8 +16,7 @@ struct MoveDescription {
   std::vector<std::string> notes;
 };
 
-// Describes a legal move that is about to be played in this position.
-MoveDescription DescribeMove(const Position& before, const Move& move);
+MoveDescription DescribeMove(const PlayedMove& played);
 
 }  // namespace chess2d
 

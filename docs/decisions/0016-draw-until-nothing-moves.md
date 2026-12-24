@@ -31,5 +31,7 @@ screen sets the speed, or nothing does if the player chooses "Unlimited".
 - An idle game still uses almost no processor time.
 - No click is lost, for the reason explained in 0014.
 - A new animation only has to be added to `App::IsMoving()`.
+- Input that arrives between two frames starts the count again. Otherwise the
+  result of a quick click could stay invisible until the mouse moves.
 - Windows wakes sleeping programs only about 64 times a second. `FrameLimiter`
   asks for more precise sleeping while the game runs.

@@ -22,7 +22,7 @@ class BoardOverlay {
   BoardOverlay(const BoardLayout& layout, Size window, Size framebuffer);
 
   // Writes a to h below the board and 1 to 8 at its left.
-  void DrawEdgeNames(Color bottom) const;
+  void DrawEdgeNames() const;
 
   // Writes the full name, such as "e4", on the selected square, on every square
   // where that piece can go, and on the squares of the inspected move.

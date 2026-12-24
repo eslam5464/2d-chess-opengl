@@ -37,20 +37,20 @@ void LetComputerMove(Match& match) {
 
 TEST_CASE("The computer answers the player") {
   TestMatch match(kPlayerIsWhite);
-  CHECK_FALSE(match.IsComputersTurn());
+  CHECK(match.WhoseTurn() == Turn::kHuman);
   CHECK_FALSE(match.AskComputer().has_value());
 
   REQUIRE(match.Play(MoveFrom("e2e4")));
-  CHECK(match.IsComputersTurn());
+  CHECK(match.WhoseTurn() == Turn::kComputer);
   LetComputerMove(match);
   CHECK(match.game().history().size() == 2);
-  CHECK_FALSE(match.IsComputersTurn());
+  CHECK(match.WhoseTurn() == Turn::kHuman);
 }
 
 TEST_CASE("The computer never moves when two people play") {
   TestMatch match(kTwoPeople);
   REQUIRE(match.Play(MoveFrom("e2e4")));
-  CHECK_FALSE(match.IsComputersTurn());
+  CHECK(match.WhoseTurn() == Turn::kHuman);
   CHECK_FALSE(match.AskComputer().has_value());
 }
 
@@ -72,7 +72,7 @@ TEST_CASE("Undo also takes back the computer's answer") {
   // The newest first.
   CHECK(undone[1].move == MoveFrom("e2e4"));
   CHECK(match.game().history().empty());
-  CHECK_FALSE(match.IsComputersTurn());
+  CHECK(match.WhoseTurn() == Turn::kHuman);
 }
 
 TEST_CASE("Undo while the computer thinks takes back only the player's move") {
@@ -104,12 +104,12 @@ TEST_CASE("Nobody has the turn after checkmate") {
   for (const char* move : {"f2f3", "e7e5", "g2g4", "d8h4"}) {
     REQUIRE(match.Play(MoveFrom(move)));
   }
-  CHECK_FALSE(match.IsComputersTurn());
+  CHECK(match.WhoseTurn() == Turn::kNobody);
   CHECK_FALSE(match.AskComputer().has_value());
 
   // The player can still take back the winning move and try another.
   CHECK(match.Undo().size() == 1);
-  CHECK_FALSE(match.IsComputersTurn());
+  CHECK(match.WhoseTurn() == Turn::kHuman);
 }
 
 }  // namespace

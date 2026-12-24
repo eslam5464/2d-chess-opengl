@@ -53,6 +53,11 @@ jobs:
         if: matrix.package
         working-directory: build/${{ matrix.preset }}
         run: cpack
+      - name: Start the game from its package
+        if: matrix.package
+        run: |
+          tar -xzf build/${{ matrix.preset }}/chess2d-*.tar.gz
+          ./chess2d-*/chess2d --version | grep "^chess2d "
       - name: Keep the package
         if: matrix.package
         uses: actions/upload-artifact@v7
@@ -63,7 +68,8 @@ jobs:
 
   windows:
     name: Windows (Visual Studio)
-    runs-on: windows-latest
+    # Fixed, so that the published download does not change with GitHub.
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@v7
       # vcvars64.bat puts the Visual Studio compiler on the path. The setting
@@ -77,6 +83,11 @@ jobs:
           cmake --build --preset windows-release || exit /b 1
           ctest --preset windows-release || exit /b 1
           cd build\windows-release && cpack || exit /b 1
+      - name: Start the game from its package
+        shell: bash
+        run: |
+          cmake -E tar xf build/windows-release/chess2d-*.zip
+          ./chess2d-*/chess2d.exe --version | grep "^chess2d "
       - name: Keep the package
         uses: actions/upload-artifact@v7
         with:

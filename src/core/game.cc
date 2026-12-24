@@ -3,7 +3,6 @@
 #include <algorithm>
 
 #include "core/move_generation.h"
-#include "core/notation.h"
 
 namespace chess2d {
 Game::Game(const Position& start) : positions_({start}) {}
@@ -14,13 +13,7 @@ bool Game::Play(const Move& move) {
   const std::vector<Move> legal = LegalMoves(position());
   if (std::find(legal.begin(), legal.end(), move) == legal.end()) return false;
 
-  std::optional<Piece> captured;
-  if (const std::optional<Square> square = position().CaptureSquare(move)) {
-    captured = position().PieceAt(*square);
-  }
-  history_.push_back({move, *position().PieceAt(move.from), captured,
-                      Notation(position(), move),
-                      DescribeMove(position(), move)});
+  history_.push_back(RecordMove(position(), move));
   positions_.push_back(position().After(move));
   return true;
 }

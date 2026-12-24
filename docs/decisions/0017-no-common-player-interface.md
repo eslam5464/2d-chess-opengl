@@ -28,7 +28,7 @@ and then the base class hides nothing.
 
 ## Consequences
 
-- `Match::IsComputersTurn()` is the only place that decides between them.
+- `Match::WhoseTurn()` is the only place that decides between them.
 - `GameSetup` says which side the computer plays. Its `computer` field is empty
   when two people play.
 - A third kind of player, such as one over a network, would be a reason to look

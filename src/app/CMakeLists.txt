@@ -15,6 +15,7 @@ add_executable(chess2d WIN32
   frame_rate.cc
   gui.cc
   main.cc
+  move_list.cc
   new_game_view.cc
   panel_parts.cc
   piece_picture.cc

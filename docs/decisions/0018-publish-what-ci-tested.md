@@ -30,6 +30,8 @@ more people.
 - Every pull request is a trial run of the release: CI unpacks both packages and
   starts the game from them. The packages can also be downloaded and tried.
 - Both build systems have a fixed version, so a package changes only when we do.
+- The release also offers each program as a single file with a fixed name. That
+  allows a direct link, and most players need nothing else from the archive.
 - Only the publishing job may write to the repository.
 - Linux needs glibc 2.35 or newer to be safe: Ubuntu 22.04, Debian 12, Fedora 36.
 - Ubuntu 22.04 gets free updates until April 2027. When GitHub stops offering it,

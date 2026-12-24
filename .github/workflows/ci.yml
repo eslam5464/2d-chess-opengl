@@ -95,6 +95,31 @@ jobs:
           path: build/windows-release/chess2d-*.zip
           if-no-files-found: error
 
+  # Makes exactly the files that a release publishes, so that a mistake shows up
+  # in a pull request and not on the day of the release.
+  downloads:
+    name: Downloads
+    needs: [linux, windows]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: downloads
+      - name: Make the downloads
+        run: .github/scripts/make-downloads.sh downloads
+      - name: Start the single file for Linux
+        run: ./downloads/chess2d-linux --version | grep "^chess2d "
+      - name: Keep the downloads
+        uses: actions/upload-artifact@v7
+        with:
+          name: downloads
+          path: downloads/
+          if-no-files-found: error
+
   lint:
     name: Format and lint
     runs-on: ubuntu-22.04

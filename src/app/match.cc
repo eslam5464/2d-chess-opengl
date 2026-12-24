@@ -13,7 +13,9 @@ void Match::Start(const GameSetup& setup) {
   setup_ = setup;
 }
 
-bool Match::Play(const Move& move) { return game_.Play(move); }
+bool Match::Play(const Move& move) {
+  return WhoseTurn() != Turn::kNobody && game_.Play(move);
+}
 
 std::vector<PlayedMove> Match::Undo() {
   std::vector<PlayedMove> undone;
@@ -29,20 +31,23 @@ std::vector<PlayedMove> Match::Undo() {
 }
 
 bool Match::CanUndo() const {
+  if (!setup_) return false;
   // The computer's first move is not the player's to take back.
-  const std::size_t first = setup_.computer == Color::kWhite ? 1 : 0;
+  const std::size_t first = setup_->computer == Color::kWhite ? 1 : 0;
   return game_.history().size() > first;
 }
 
 Turn Match::WhoseTurn() const {
-  if (game_.GetOutcome() != Outcome::kOngoing) return Turn::kNobody;
-  return setup_.computer == game_.position().side_to_move() ? Turn::kComputer
-                                                            : Turn::kHuman;
+  if (!setup_ || game_.GetOutcome() != Outcome::kOngoing) {
+    return Turn::kNobody;
+  }
+  return setup_->computer == game_.position().side_to_move() ? Turn::kComputer
+                                                             : Turn::kHuman;
 }
 
 std::optional<Move> Match::AskComputer() {
   if (WhoseTurn() != Turn::kComputer) return std::nullopt;
-  if (!computer_.is_thinking()) computer_.StartThinking(game_, setup_.level);
+  if (!computer_.is_thinking()) computer_.StartThinking(game_, setup_->level);
   return computer_.TakeMove();
 }
 

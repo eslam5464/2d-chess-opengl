@@ -35,6 +35,19 @@ void LetComputerMove(Match& match) {
   REQUIRE(match.Play(*move));
 }
 
+TEST_CASE("Nobody can move before a game is started") {
+  Match match([] {});
+  CHECK_FALSE(match.setup().has_value());
+  CHECK(match.WhoseTurn() == Turn::kNobody);
+  CHECK_FALSE(match.Play(MoveFrom("e2e4")));
+  CHECK_FALSE(match.CanUndo());
+  CHECK(match.game().history().empty());
+
+  match.Start(kTwoPeople);
+  CHECK(match.WhoseTurn() == Turn::kHuman);
+  CHECK(match.Play(MoveFrom("e2e4")));
+}
+
 TEST_CASE("The computer answers the player") {
   TestMatch match(kPlayerIsWhite);
   CHECK(match.WhoseTurn() == Turn::kHuman);

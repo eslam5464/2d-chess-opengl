@@ -38,7 +38,7 @@ new as Ubuntu 22.04 (glibc 2.35).
 |---|---|
 | Move a piece | Click it and then a square, or drag it there |
 | Cancel | Click the selected piece again |
-| Choose the opponent, your colour and the level | **New game** |
+| Choose the opponent, your colour and the level | The game asks when it opens; later, press **New game** |
 | Take a move back | **Undo**. Against the computer, its answer goes too |
 | See the board from the other side | **Flip board** |
 | Understand an earlier move | Rest the mouse on it in the move list |

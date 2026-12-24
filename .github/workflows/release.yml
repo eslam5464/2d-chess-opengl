@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  # Builds, tests and packages the game exactly as for every pull request.
+  # Builds and tests the game and makes the downloads, exactly as for every pull request.
   check:
     uses: ./.github/workflows/ci.yml
 
@@ -22,42 +22,28 @@ jobs:
       id-token: write      # Prove to the signing service who we are
       attestations: write  # Store the signed build record
     steps:
-      - name: Get the packages
+      # For the text of the release.
+      - uses: actions/checkout@v7
+      - name: Get the downloads
         uses: actions/download-artifact@v8
         with:
-          pattern: package-*
-          merge-multiple: true
-      # Most people want one file that they can start. The names have no version,
-      # so that a link to the latest release never changes. Each program must
-      # come with its licences, so they are published beside it.
-      - name: Take the programs out of the packages
-        run: |
-          mkdir unpacked
-          tar -xzf chess2d-*-linux-*.tar.gz -C unpacked
-          unzip -q chess2d-*-windows-*.zip -d unpacked
-          cp unpacked/chess2d-*-linux-*/chess2d chess2d-linux
-          cp unpacked/chess2d-*-windows-*/chess2d.exe chess2d-windows.exe
-          (cd unpacked/chess2d-*-linux-*/ && tail -n +1 LICENSE.txt licenses/*) > LICENSES.txt
-      # Forgetting to raise the version in CMakeLists.txt is an easy mistake.
+          name: downloads
+          path: downloads
+      # Forgetting to raise the version in CMakeLists.txt is an easy mistake. The
+      # build puts that version into the names of the packages.
       - name: Check that the tag and the game agree on the version
-        run: |
-          built=$(./chess2d-linux --version)
-          echo "Tag: $GITHUB_REF_NAME, game: $built"
-          test "$built" = "chess2d ${GITHUB_REF_NAME#v}"
-      - name: Write checksums
-        run: sha256sum chess2d-* | tee SHA256SUMS.txt
-      - name: Sign a record of how the packages were built
+        run: ls downloads/chess2d-"${GITHUB_REF_NAME#v}"-linux-*.tar.gz
+      - name: Sign a record of how the downloads were built
         uses: actions/attest@v4
         with:
-          subject-path: chess2d-*
+          subject-path: downloads/chess2d-*
       # Files are uploaded to a draft first, so nobody sees a release without
       # its downloads.
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$GITHUB_REF_NAME" chess2d-* LICENSES.txt SHA256SUMS.txt \
+          gh release create "$GITHUB_REF_NAME" downloads/* \
             --verify-tag --generate-notes \
             --title "2D Chess OpenGL ${GITHUB_REF_NAME#v}" \
-            --notes "Windows: download \`chess2d-windows.exe\` and open it. Linux: download \`chess2d-linux\`, run \`chmod +x chess2d-linux\`, then \`./chess2d-linux\`. To skip the \`chmod\` command, unpack the \`.tar.gz\` file and run \`./chess2d\` instead. The archives hold the same programs with a short guide."
+            --notes-file .github/release-notes.md

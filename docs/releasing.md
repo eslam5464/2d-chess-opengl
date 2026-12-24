@@ -10,17 +10,20 @@ flowchart LR
   tag[Tag v2.0.0] --> linux[Linux: build, test, package]
   tag --> windows[Windows: build, test, package]
   tag --> lint[Format and lint]
-  linux --> publish[Publish]
-  windows --> publish
+  linux --> downloads[Downloads: make the files]
+  windows --> downloads
+  downloads --> publish[Publish]
   lint --> publish
   publish --> page[Release page]
 ```
 
-- The first three jobs are the ones that run for every pull request.
+- All jobs except **Publish** are the ones that run for every pull request.
   `release.yml` calls `ci.yml`, so there is one set of build steps, and the
-  packages are tried long before a release.
+  files of a release are made and tried long before it.
 - If any of them fails, nothing is published.
-- The last job stops if the tag and the version inside the game differ.
+- **Publish** only signs and uploads those files. It stops if the tag and the
+  version of the game differ. The text about downloading comes from
+  `.github/release-notes.md`.
 
 ## What people get
 
@@ -34,7 +37,8 @@ flowchart LR
 | `SHA256SUMS.txt` | Checksums, to notice a damaged download |
 
 The first two names have no version, so the links in the README always lead to the
-latest release. The publishing job takes both programs out of the archives.
+latest release. `.github/scripts/make-downloads.sh` takes both programs out of
+the archives.
 
 Each archive holds one folder with the executable, a short `README.txt` and the
 licences of the libraries. `cmake/Packaging.cmake` decides what goes in.
@@ -42,8 +46,8 @@ licences of the libraries. `cmake/Packaging.cmake` decides what goes in.
 ## Making a release
 
 1. Raise the version in `CMakeLists.txt` in a pull request, following
-   [semantic versioning](https://semver.org/). The packages of that pull request
-   can be downloaded from its **Checks** page. Try them, on a real Windows
+   [semantic versioning](https://semver.org/). The files of the release can
+   already be downloaded from its **Checks** page, as **downloads**. Try them, on a real Windows
    computer too.
 2. After merging, tag that commit:
 

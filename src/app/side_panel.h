@@ -40,6 +40,8 @@ class SidePanel {
 
   PanelResult DrawGameView(const Match& match, const Settings& settings);
 
+  // What the player opened. Before the first game it is not used, because
+  // choosing an opponent is the only thing to do.
   View view_ = View::kGame;
   // The answers in the new game view, kept while the player chooses.
   GameSetup next_setup_;

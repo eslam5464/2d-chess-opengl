@@ -78,8 +78,9 @@ called an **attestation**, and needs the [GitHub CLI](https://cli.github.com/).
 For version 2.0.0 the record covers only the two archives. The single files were
 taken out of them and added later, so check an archive instead.
 
-This is not the kind of signature that Windows looks for. Such a certificate costs
-money every year, so Windows warns about the program the first time.
+This is not the kind of signature that Windows looks for. The Windows
+program does not have one yet, so Windows warns about it. The
+[code signing policy](code-signing-policy.md) describes the plan.
 
 ## Making a package yourself
 

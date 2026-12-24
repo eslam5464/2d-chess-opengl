@@ -30,6 +30,9 @@ target_compile_definitions(chess2d PRIVATE
   CHESS2D_VERSION="${PROJECT_VERSION}")
 if(WIN32)
   target_link_libraries(chess2d PRIVATE winmm)  # Precise sleeping
+  enable_language(RC)
+  configure_file(version.rc.in version.rc @ONLY)
+  target_sources(chess2d PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/version.rc")
 endif()
 if(MSVC)
   # WIN32 programs expect WinMain(). Keep the portable main() instead.
